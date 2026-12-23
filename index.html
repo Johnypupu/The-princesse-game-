@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Malou en de regenboog</title>
-<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn through seven colour worlds and catches strawberries, foxes, stars, frogs, fish, butterflies and swans to repaint a rainbow. One-finger play, spoken prompts, no losing. A colour-learning and counting game.">
+<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn through seven colour worlds to repaint a rainbow: catching strawberries, foxes, stars and more, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. A game for learning colours and the numbers one to five.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -41,7 +41,7 @@ const WERELD = [
   {kleur: 'rood',   ding: 'aardbeien', soort: 'berry',  stijl: 'val',    anders: ['geel', 'blauw', 'groen']},
   {kleur: 'oranje', ding: 'vosjes',    soort: 'fox',    stijl: 'stijg',  anders: ['blauw', 'paars', 'groen']},
   {kleur: 'geel',   ding: 'sterren',   soort: 'star',   stijl: 'zweef',  anders: ['blauw', 'rood', 'paars']},
-  {kleur: 'groen',  ding: 'kikkers',   soort: 'frog',   stijl: 'hop',    anders: ['rood', 'geel', 'paars']},
+  {kleur: 'groen',  ding: 'kikkers',   soort: 'frog',   stijl: 'hop', race: true,    anders: ['rood', 'geel', 'paars']},
   {kleur: 'blauw',  ding: 'visjes',    soort: 'fish',   stijl: 'zwem',   anders: ['geel', 'rood', 'oranje']},
   {kleur: 'paars',  ding: 'vlinders',  soort: 'fly',    stijl: 'fladder', anders: ['geel', 'groen', 'oranje']},
   {kleur: 'roze',   ding: 'zwaantjes', soort: 'swan',   stijl: 'glij',   anders: ['geel', 'blauw', 'groen']}
@@ -159,6 +159,13 @@ const DING = {
     E(g, -16, -17, 12, 12, c); E(g, 16, -17, 12, 12, c); E(g, -16, -18, 8.5, 8.5, '#fff'); E(g, 16, -18, 8.5, 8.5, '#fff');
     E(g, -14, -17, 4.6, 5.4, '#33204a'); E(g, 14, -17, 4.6, 5.4, '#33204a'); E(g, -12.6, -19, 1.6, 1.8, '#fff'); E(g, 15.4, -19, 1.6, 1.8, '#fff');
     S(g, 'M-14 4Q0 15 14 4', '#33204a', 2.8); E(g, -23, 4, 4.5, 3, '#ff9a9a'); E(g, 23, 4, 4.5, 3, '#ff9a9a');
+  },
+  telkikker(g, c) { // kikker met een grote buik waar het cijfer op komt
+    const d = dark(c, .2);
+    E(g, -28, 22, 13, 9, d, -.5); E(g, 28, 22, 13, 9, d, .5); E(g, 0, 9, 34, 28, grad(g, 0, -18, 0, 36, light(c, .2), c));
+    E(g, 0, 14, 23, 20, '#fffdf0'); E(g, -20, 34, 13, 5, c); E(g, 20, 34, 13, 5, c);
+    for (const q of [-1, 1]) { E(g, q * 17, -21, 12, 12, c); E(g, q * 17, -22, 8.5, 8.5, '#fff'); E(g, q * 17 - 2, -21, 4.6, 5.4, '#33204a'); E(g, q * 17 - .6, -23, 1.6, 1.8, '#fff'); E(g, q * 26, -6, 4.5, 3, '#ff9a9a'); }
+    S(g, 'M-9 -13Q0 -6 9 -13', '#33204a', 2.8);
   },
   fish(g, c) {
     const d = dark(c, .22);
@@ -337,6 +344,10 @@ const DECOR = {
     lucht(g, '#cdb7f2', '#f1c9ea', '#ffe2d3'); E(g, W * .7, H * .5, 66, 66, '#fff0cf'); for (let i = 0; i < 5; i++) wolk(g, r() * W, H * (.1 + r() * .3), .6 + r() * .6, 'rgba(255,255,255,.8)', 'rgba(150,100,210,.2)'); heuvel(g, H * .6, 24, 1, '#c6b0ea');
     for (let k = 0; k < 4; k++) { const y = H * (.68 + k * .085); heuvel(g, y, 9, k * 1.7, ['#a9d2a2', '#93c78f', '#7dbb7e', '#69ad6e'][k]); for (let i = 0; i < W / (26 - k * 2); i++) { const x = r() * W, s = .5 + k * .2, yy = y + 22 + r() * 18; S(g, `M${x} ${yy + 16 * s}V${yy}`, '#5a9b61', 2.4 * s); for (let j = 0; j < 4; j++) E(g, x + (j % 2 ? 2.6 : -2.6) * s, yy - j * 6 * s, 5 * s, 5 * s, j % 2 ? '#a56fe0' : '#8a55cf'); } }
   },
+  race(g, r) {
+    lucht(g, '#9fdcf5', '#d3f3ee', '#fdf6d8'); for (let i = 0; i < 6; i++) wolk(g, r() * W, H * (.06 + r() * .26), .5 + r() * .5);
+    const y = baanTop(); heuvel(g, y - 60, 16, 1.2, '#bfe6b8'); kasteel(g, W * .8, y - 40, .5); heuvel(g, y - 26, 8, 3, '#9ad79a');
+  },
   roze(g, r) {
     lucht(g, '#ffb7da', '#ffd9e8', '#fff0e4'); for (let i = 0; i < 8; i++) wolk(g, r() * W, H * (.08 + r() * .36), .7 + r() * .7, pick2(r, ['#fff', '#ffe6f2']), 'rgba(255,120,180,.22)'); heuvel(g, H * .6, 16, 2, '#cfc0ee'); kasteel(g, W * .74, H * .64, .62); heuvel(g, H * .635, 7, 1, '#a9dcae');
     g.fillStyle = grad(g, 0, H * .68, 0, H, '#c3e8f8', '#9ac6f0'); g.fillRect(-5, H * .7, W + 10, H); for (let i = 0; i < 24; i++) S(g, `M${r() * W} ${H * (.74 + r() * .22)}h${20 + r() * 50}`, 'rgba(255,255,255,.55)', 3); heuvel(g, H * .94, 6, 4, '#8fd094'); for (let i = 0; i < W / 40; i++) bloem(g, r() * W, H * (.94 + r() * .03), .8 + r() * .4, pick2(r, ['#ff8fc4', '#fff']));
@@ -352,13 +363,15 @@ function regenboog(g, cx, cy, R, b, vol, deel = 0) { g.lineCap = 'butt';
     const p = i < vol ? 1 : i === vol ? deel : 0; if (p > 0) { g.beginPath(); g.arc(cx, cy, r, PI, PI + PI * p); g.strokeStyle = KLEUR[BANDEN[i]].hex; g.stroke(); } } }
 
 /* ---------- spel ---------- */
-let scene = 'start', T = 0, sT = 0, overgang = null, knoppen = [], deeltjes = [], items = [], gevonden = 0, klaarT = 0, idle = 0, foutT = 0, deel = 0, noot = 0, wacht = [];
+let vrij = null, scene = 'start', T = 0, sT = 0, overgang = null, knoppen = [], deeltjes = [], items = [], gevonden = 0, klaarT = 0, idle = 0, foutT = 0, deel = 0, noot = 0, wacht = [];
 let vinger = null, vlieg = []; const u = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, f: 1, fd: 1, doel: null}; let spoor = [];
 const US = .62, spelTop = () => 104 + veilig.t;
 const straks = (s, f) => wacht.push([s, f]);
 function naar(s, f) { if (overgang) return; overgang = {t: 0, s, f, om: false}; toon(500, 0, .4, .06, 'sine', uit, 1100); }
-function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; ({start() {}, kleed() {}, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
-const w = () => WERELD[st.lv], opdracht = () => `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!`;
+function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart() {}, kleed() {}, race: beginRace, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
+const w = () => WERELD[vrij === null ? st.lv : vrij], naarSpel = f => naar(w().race ? 'race' : 'vlucht', f);
+const opdracht = () => !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
+const kleurKlaar = () => vrij === null ? naar('verf') : naar('kaart');
 
 function beginVlucht() {
   gevonden = 0; klaarT = 0; u.x = -160; u.y = u.ty = H * .55; u.tx = W * .3; u.f = u.fd = 1; u.vx = u.vy = 0; spoor = [];
@@ -388,7 +401,7 @@ function vang(it) {
   if (!it.goed) { it.weg = .01; it.vast = false; boing(); if (T - foutT > 3) { foutT = T; zeg(`Oei, die is ${it.k}! Zoek ${w().kleur}.`); } return; }
   it.leeft = false; const n = gevonden++; vlieg.push({x: it.x, y: it.y, n, t: 0}); burst(it.x, it.y, [KLEUR[it.k].hex, '#fff', '#ffe783'], 18); bel(n * 2, 0, .2); bel(n * 2 + 2, .09, .15);
   if (gevonden < PER_KLEUR) zeg(TEL[n] + '!');
-  else { klaarT = .01; zeg(`${TEL[n]}! Goed zo, ${NAAM}!`); straks(.5, fanfare); straks(2.3, () => naar('verf')); }
+  else { klaarT = .01; zeg(`${TEL[n]}! Goed zo, ${NAAM}!`); straks(.5, fanfare); straks(2.3, kleurKlaar); }
 }
 function beginVerf() { deel = 0; noot = 0; straks(.5, () => zeg('Schilder de regenboog!')); }
 function beginFeest() { st.lv = 0; bewaar(); fanfare(); straks(.6, () => zeg(`Hoera! De regenboog is helemaal terug! Dank je wel, prinses ${NAAM}!`)); }
@@ -399,12 +412,12 @@ function stapSpel(dt) {
   const nu = []; wacht = wacht.filter(q => (q[0] -= dt) > 0 || !nu.push(q[1])); nu.forEach(f => f());
   if (overgang) { overgang.t += dt / .5; if (!overgang.om && overgang.t >= 1) { overgang.om = true; start(overgang.s); if (overgang.f) overgang.f(); } if (overgang.t >= 2) overgang = null; }
   for (const p of deeltjes) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 1.6 * dt; p.vy += 130 * dt; p.r += dt * 4; } deeltjes = deeltjes.filter(p => p.t < p.d);
-  if (scene === 'vlucht') vlucht(dt);
+  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt);
   if (scene === 'verf' && deel < 1 && !klaarVerf && !overgang && sT > .5) {
     const o = deel; deel = min(1, deel + dt * (vinger ? .42 : .1)); const n = floor(deel * 8); if (n > noot) { noot = n; bel(n + 2, 0, .15); }
     const b = boog(), a = PI + PI * deel, r = b.R - st.lv * b.b; if (Math.random() < .6) burst(b.cx + cos(a) * r, b.cy + sin(a) * r, [KLEUR[BANDEN[st.lv]].hex, '#fff'], 2, .5);
     if (o < 1 && deel === 1) { fanfare(); const k = BANDEN[st.lv]; zeg(`Joepie! ${k[0].toUpperCase() + k.slice(1)} is terug!`);
-      if (st.lv < 6) { st.lv++; deel = 0; klaarVerf = true; bewaar(); straks(2.4, () => { klaarVerf = false; naar('vlucht', () => straks(.5, () => zeg(opdracht()))); }); } else { st.lv = 7; deel = 0; klaarVerf = true; straks(2, () => { klaarVerf = false; naar('feest'); }); } }
+      if (st.lv < 6) { st.lv++; deel = 0; klaarVerf = true; bewaar(); straks(2.4, () => { klaarVerf = false; const z = opdracht(); naarSpel(() => straks(.5, () => zeg(z))); }); } else { st.lv = 7; deel = 0; klaarVerf = true; straks(2, () => { klaarVerf = false; naar('feest'); }); } }
   }
   if (scene === 'feest' && Math.random() < dt * 1.5) vuurwerk(rnd(W * .1, W * .9), rnd(H * .08, H * .45), .04);
 }
@@ -423,6 +436,63 @@ function vlucht(dt) {
   for (const v of vlieg) v.t = min(1, v.t + dt * 1.7);
 }
 let hint = 0;
+
+/* ---------- regenboograce (groen): cijfers zoeken, van baan wisselen en springen ---------- */
+const BANEN = 3, baanH = () => min(H * .153, 138), baanTop = () => H * (port ? .86 : .94) - BANEN * baanH(), voet = b => baanTop() + (b + .74) * baanH();
+const race = {n: 1, baan: 1, y: 0, fase: 'pauze', rij: [], horde: null, spring: 0, val: 0, weg: 0, tijd: 7, gekozen: false, fout: 0, traag: false, eerste: true};
+const RX = () => port ? W * .27 : W * .25, SPRONG = 1;
+const scheef = b => (1 - b) * 72; // de horde ligt schuin over de drie banen
+function beginRace() { gevonden = 0; klaarT = 0; Object.assign(race, {n: 1, baan: 1, y: voet(1), fase: 'pauze', rij: [], horde: null, spring: 0, val: 0, weg: 0, tijd: 7, gekozen: false, fout: 0, traag: false, eerste: true}); straks(2, golf); }
+function golf() { // nieuwe rij kikkers, precies één met het juiste cijfer
+  const ander = [1, 2, 3, 4, 5].filter(i => i !== race.n).sort(() => Math.random() - .5), n = race.n === 1 ? 2 : BANEN, banen = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
+  race.rij = banen.map((b, i) => ({b, n: i ? ander[i - 1] : race.n, goed: !i, x: W + 70 + i * 44, f: rnd(0, 3), weg: 0})); race.fase = 'kikkers'; race.gekozen = false;
+}
+function raceStap(dt) {
+  const R = race, x0 = RX(); R.weg += dt * (R.traag ? 90 : 250); R.y = lerp(R.y, voet(R.baan), 1 - Math.exp(-dt * 9)); R.val = max(0, R.val - dt); R.traag = false;
+  if (R.spring) { R.spring += dt / SPRONG; if (R.spring >= 1) { R.spring = 0; toon(140, 0, .12, .12, 'triangle'); if (klaarT) springOp(); } }
+  hint = max(0, hint - dt);
+  if (R.fase === 'kikkers') {
+    const voor = min(...R.rij.filter(k => !k.weg).map(k => k.x)) - x0, goed = R.rij.find(k => k.goed);
+    R.traag = !R.gekozen && voor < W * .3 && voor > 90 && goed.b !== R.baan; if (R.traag || R.fout > 1) hint = max(hint, .2);
+    const v = (W + 70 - x0) / R.tijd * (R.traag ? .28 : 1);
+    for (const k of R.rij) {
+      if (k.weg) { k.weg += dt; k.x += 240 * dt; continue; } k.x -= v * dt;
+      if (k.x < x0 + 62 && k.x > x0 - 20 && k.b === R.baan && abs(R.y - voet(k.b)) < baanH() * .5 && !R.spring) {
+        if (k.goed) { raceVang(k); return; }
+        k.weg = .01; R.val = .8; R.fout++; R.tijd = min(8, R.tijd + 1); boing(); toon(190, .25, .16, .14, 'sawtooth', uit, 120); zeg(`Kwaak! Dat is de ${TEL[k.n - 1]}. Zoek de ${TEL[R.n - 1]}!`);
+      }
+    }
+    if (R.rij.every(k => k.weg > 1 || k.x < -70)) { if (!R.rij.some(k => k.weg)) { R.fout++; zeg(opdracht()); } golf(); }
+  } else if (R.fase === 'horde') {
+    const h = R.horde, d = h.x + scheef(R.baan) - x0; R.traag = !R.spring && !h.om && d < 215 && d > 60 && h.wacht < 4; if (R.traag) h.wacht += dt;
+    h.x -= dt * (h.snel || (R.traag ? 14 : 230));
+    if (!h.om && !h.over && d < 40) { if (R.spring > .12 && R.spring < .9) { h.over = true; bel(9, 0, .16); bel(11, .1, .14); burst(x0, R.y - 60, ['#ffe783', '#fff', '#ff8fc4'], 14); } else { h.om = .01; R.val = .9; boing(); zeg('Oeps!'); burst(x0 + 40, R.y - 20, ['#ff6fae', '#fff'], 16); } }
+    if (h.om) h.om += dt; if (h.over) h.snel = 300; if (h.x < -180) { R.horde = null; R.fase = 'pauze'; zeg(opdracht()); straks(.7, golf); }
+  }
+}
+function raceVang(k) {
+  const R = race; gevonden++; idle = 0; R.rij = R.rij.filter(q => q !== k); R.fase = 'pauze'; R.fout = 0; hint = 0; R.tijd = max(5, R.tijd - .5); burst(k.x, voet(k.b) - 40, [KLEUR.groen.hex, '#fff', '#ffe783'], 20); bel(R.n * 2 - 2, 0, .2); bel(R.n * 2, .09, .15);
+  R.uit = R.rij.map(q => ({...q, weg: .01})); R.rij = []; R.stapel = T;
+  if (R.n === PER_KLEUR) { klaarT = .01; zeg(`${TEL[R.n - 1]}! Goed zo, ${NAAM}!`); springOp(); straks(.5, fanfare); straks(3, kleurKlaar); return; }
+  zeg(TEL[R.n - 1] + '!'); R.n++;
+  straks(1.1, () => { R.horde = {x: W + 170, wacht: 0, om: 0, over: false, snel: 0}; R.fase = 'horde'; zeg(R.eerste ? 'Een horde! Tik om te springen!' : 'Spring!'); R.eerste = false; });
+}
+function springOp() { if (race.spring || race.val > .3) return; race.spring = .001; toon(260, 0, .4, .12, 'sine', uit, 720); }
+function raceTik(p, sleep) {
+  const R = race, x0 = RX(); if (klaarT) { if (!sleep) springOp(); return; }
+  if (R.fase === 'horde' || (!sleep && abs(p.x - x0) < 85 && p.y > R.y - 175 && p.y < R.y + 12)) { if (sleep) return; const h = R.horde, d = h ? h.x + scheef(R.baan) - x0 : 0; const kon = !R.spring && R.val <= .3; springOp();
+    if (kon && h && !h.om && d > 40 && d < 330) h.snel = d / (SPRONG * .42); return; } // sprong altijd op tijd
+  const k = !sleep && R.rij.filter(q => !q.weg && hypot(q.x - p.x, voet(q.b) - 40 - p.y) < 72).sort((a, b) => hypot(a.x - p.x, voet(a.b) - 40 - p.y) - hypot(b.x - p.x, voet(b.b) - 40 - p.y))[0];
+  if (!k && p.y < baanTop() - 60) return; const b = k ? k.b : clamp(floor((p.y - baanTop()) / baanH()), 0, BANEN - 1);
+  if (b !== R.baan) { R.baan = b; toon(420 + (2 - b) * 90, 0, .2, .1, 'sine', uit, 640 + (2 - b) * 90); } if (R.fase === 'kikkers') R.gekozen = true;
+}
+function cijfer(n, x, y, px, kl = '#2b6b3c') { X.font = `800 ${px}px "Baloo 2","Chalkboard SE","Comic Sans MS",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = kl; X.fillText(n, x, y + px * .33); }
+function telkikker(n, x, y, s, plat = 0) { X.save(); X.translate(x, y); X.scale(s * (1 + plat), s * (1 - plat)); toonDing(X, 'telkikker', KLEUR.groen.hex, 0, 0); cijfer(n, 0, 14, 38); X.restore(); }
+function hordeStuk(h, b) { // stuk snoepstok-hek op baan b
+  const L = baanH(), y0 = baanTop() + b * L, q = min(1, h.om * 3), hg = 62 * (1 - q * .85), xa = h.x + scheef(b - .5), xb = h.x + scheef(b + .5), N = 4;
+  for (const u0 of [.32, .82]) for (let i = 0; i < N; i++) { const a = i / N, c = (i + 1) / N, X1 = lerp(xa, xb, a), X2 = lerp(xa, xb, c), Y1 = y0 + L * a - hg * u0, Y2 = y0 + L * c - hg * u0; X.beginPath(); X.moveTo(X1, Y1 - 12); X.lineTo(X2, Y2 - 12); X.lineTo(X2, Y2 + 12); X.lineTo(X1, Y1 + 12); X.closePath(); X.fillStyle = (i + b) % 2 ? '#fff' : '#ff5f9f'; X.fill(); }
+  S(X, `M${xb} ${y0 + L}V${y0 + L - hg}`, '#b9417d', 17); S(X, `M${xb - 2} ${y0 + L}V${y0 + L - hg}`, '#ff8fc4', 10); E(X, xb, y0 + L - hg - 7, 13, 13, '#ffd447');
+}
 
 /* ---------- tekenen ---------- */
 function knop(id, x, y, r, teken, doe, opt = {}) {
@@ -448,6 +518,42 @@ const SCENE = {
     zet(g => unicorn(g, T, {rijdt: false, draf: .16}), p ? W * .27 : W * .2, y - 72 * s, s); zet(g => prinses(g, T), p ? W * .76 : W * .8, y, s * 1.35);
     const px = p ? 62 : min(62, H * .1), ty = veilig.t + (p ? H * .13 : H * .13); titel(NAAM, W / 2, ty, px * 1.45); titel('en de regenboog', W / 2, ty + px * 1.15, px * .78);
     knop('speel', W / 2, p ? H * .55 : H * .6, p ? 76 : 70, pijl, () => { zeg(`Dag prinses ${NAAM}! Kies je mooiste kleuren.`); naar('kleed'); }, {puls: true}); hoekknoppen(false);
+    knop('kaart', 38 + veilig.l, 38 + veilig.t, 25, g => { for (let i = 0; i < 4; i++) E(g, i % 2 ? 13 : -13, i > 1 ? 13 : -13, 11, 11, '#fff'); }, () => naar('kaart'), {kleur: '#8f7be0', raak: 34});
+  },
+  kaart() {
+    decor('thuis'); drijfwolken(); const k = port ? 2 : 4, r = port ? min(78, H * .075) : min(88, H * .135), ry = r * 2.45, rijen = Math.ceil(7 / k), y0 = H / 2 + veilig.t / 2 + (port ? 10 : 22) - (rijen - 1) * ry / 2;
+    WERELD.forEach((o, i) => { const rij = floor(i / k), n = min(k, 7 - rij * k), x = W / 2 + (i % k - (n - 1) / 2) * r * 2.65;
+      knop('spel' + i, x, y0 + rij * ry, r, g => { if (o.race) { toonDing(g, 'telkikker', KLEUR.groen.hex, 0, 0, .82); cijfer(1, 0, 11, 31); } else toonDing(g, o.soort, KLEUR[o.kleur].hex, 0, 0, .85); }, () => { vrij = i; zeg(opdracht()); naarSpel(); }, {kleur: light(KLEUR[o.kleur].hex, .45)}); });
+    hoekknoppen(true);
+  },
+  race() {
+    decor('race'); drijfwolken(); const R = race, y0 = baanTop(), L = baanH(), x0 = RX(), s = US * clamp(L / 100, .85, 1.2);
+    for (let i = 0; i < W / 170 + 2; i++) { const m = (floor(W / 170) + 2) * 170, x = ((i * 170 - R.weg * .45) % m + m) % m - 90; boom(X, x, y0 + 4, .62 + (i % 3) * .1, ['#86d08a', '#a5dc8a', '#6fc58c'][i % 3]); }
+    // platte regenboog: 3 banen van 2 kleuren, roze is de voorkant
+    ['rood', 'oranje', 'geel', 'groen', 'blauw', 'paars'].forEach((k, i) => { X.fillStyle = light(KLEUR[k].hex, .3); X.fillRect(-5, y0 + i * L / 2, W + 10, L / 2 + 1); });
+    X.fillStyle = '#fff'; X.fillRect(-5, y0 - 5, W + 10, 6); X.fillStyle = light(KLEUR.roze.hex, .15); X.fillRect(-5, y0 + 3 * L, W + 10, 18); X.fillStyle = dark(KLEUR.roze.hex, .15); X.fillRect(-5, y0 + 3 * L + 18, W + 10, 6);
+    X.fillStyle = 'rgba(255,255,255,.9)'; for (let b = 1; b < 3; b++) for (let x = -((R.weg) % 90) - 10; x < W; x += 90) { X.beginPath(); X.roundRect(x, y0 + b * L - 4, 50, 8, 4); X.fill(); }
+    for (let i = 0; i < W / 120 + 2; i++) { const m = (floor(W / 120) + 2) * 120; wolk(X, ((i * 120 - R.weg) % m + m) % m - 60, y0 + 3 * L + 48, .95 + i % 3 * .12); }
+    const teKiezen = R.fase === 'kikkers' && !klaarT;
+    if (R.uit) { for (const k of R.uit) k.weg += 1 / 60; R.uit = R.uit.filter(k => k.weg < 1.2); }
+    const hoog = R.spring ? sin(R.spring * PI) * 135 : 0, ub = clamp(floor((R.y - y0) / L), 0, 2);
+    for (let b = 0; b < BANEN; b++) {
+      const kik = k => { const h = k.weg ? sin(min(1, k.weg / 1.2) * PI) * 150 : abs(sin(T * 4.4 + k.f)) * 24, y = voet(k.b) - 46 - h, x = k.x + (R.uit && R.uit.includes(k) ? k.weg * 380 : 0); E(X, x, voet(k.b) + 2, 34, 8, 'rgba(60,40,100,.2)');
+        if (k.goed && hint > 0 && teKiezen) { const q = (T * 1.2) % 1; X.beginPath(); X.arc(x, y, 58 + q * 22, 0, TAU); X.strokeStyle = `rgba(255,255,255,${1 - q})`; X.lineWidth = 9; X.stroke(); } telkikker(k.n, x, y, 1.18 * clamp(L / 100, .85, 1.12), k.weg ? 0 : h < 5 ? .07 : -.02); };
+      R.rij.concat(R.uit || []).filter(k => k.b === b).forEach(kik);
+      const eenhoorn = () => { E(X, x0, R.y + 2, 70 - hoog * .15, 9, 'rgba(60,40,100,.22)'); zet(g => { unicorn(g, T * 1.25, {draf: R.spring ? .5 : 1});
+          for (let i = 0; i < gevonden; i++) { const pop = i === gevonden - 1 ? min(1, (T - R.stapel) * 3) : 1; g.save(); g.translate(-64 + sin(T * 5 + i * .6) * (1 + i * 1.6) - i * 3, -52 - i * 34); g.scale(pop, pop); telkikker(i + 1, 0, 0, .62); g.restore(); } },
+        x0, R.y - 88 * s - hoog, s, R.val ? sin(R.val * 22) * .1 * R.val + .1 * R.val : R.spring ? (R.spring - .5) * .5 : 0); };
+      const h = R.horde, voorHorde = h && h.x + scheef(b) < x0; // een hek links van haar staat achter haar
+      if (h && voorHorde) hordeStuk(h, b); if (ub === b) eenhoorn(); if (h && !voorHorde) hordeStuk(h, b);
+    }
+    if (R.fase === 'horde' && !R.spring && !R.horde.om && !R.horde.over && R.horde.x - x0 < 330) hand(x0 + 14, R.y - 60 + abs(sin(T * 5)) * 16);
+    else if (teKiezen && R.traag && R.n === 1) { const k = R.rij.find(k => k.goed); hand(k.x + 14, voet(k.b) - 10 + abs(sin(T * 5)) * 12); }
+    X.beginPath(); X.roundRect(W / 2 - 163, 14 + veilig.t, 326, 68, 34); X.fillStyle = 'rgba(255,255,255,.88)'; X.fill();
+    for (let i = 0; i < PER_KLEUR; i++) { const p = slotPos(i); if (i < gevonden) telkikker(i + 1, p.x, p.y + 1, .62); else { E(X, p.x, p.y, 23, 23, i === gevonden ? '#c8efcf' : '#efeaf7'); cijfer(i + 1, p.x, p.y, 32, i === gevonden ? '#2b6b3c' : '#b9aed0'); } }
+    if (!klaarT) { const y = 92 + veilig.t, q = 1 + sin(T * 3.5) * .02; X.save(); X.translate(W / 2, y + 44); X.scale(q, q); X.beginPath(); X.roundRect(-88, -42, 176, 84, 26); X.fillStyle = '#fff'; X.fill(); X.lineWidth = 5; X.strokeStyle = KLEUR.groen.hex; X.stroke(); cijfer(R.n, -42, 0, 74);
+      const d = {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]}[R.n]; for (const v of d) E(X, 38 + v[0] * 22, v[1] * 22, 9, 9, KLEUR.groen.hex); X.restore(); }
+    knoppen.push({id: 'herhaal', x: W / 2, y: 110 + veilig.t, r: 62, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
   kleed() {
     decor('roze'); const p = port, s = p ? min(1.45, H / 640) : min(1.5, H / 390, W / 700);
@@ -465,7 +571,7 @@ const SCENE = {
         if (aan) { X.beginPath(); X.arc(x, y, q + 3, 0, TAU); X.strokeStyle = '#c23a86'; X.lineWidth = 5; X.stroke(); }
         knoppen.push({id: k + i, x, y, r: kol * .5, doe() { st[k] = i; bewaar(); bel(i + 3); burst(fx, fy - 40, [c === 'regenboog' ? '#ff8fc4' : c, '#fff'], 14); }}); }); });
     const ky = p ? min(by + rij * 3 + 96, H - 66 - veilig.b) : min(by + rij * 3 + 16 + 72, H - 58);
-    knop('vlieg', bx + bw / 2, ky, p ? 60 : 52, pijl, () => { zeg(st.lv ? opdracht() : `De regenboog is zijn kleuren kwijt! Help jij mee? ${opdracht()}`); naar('vlucht'); }, {puls: true, kleur: '#4cc274'}); hoekknoppen(true);
+    knop('vlieg', bx + bw / 2, ky, p ? 60 : 52, pijl, () => { zeg(st.lv ? opdracht() : `De regenboog is zijn kleuren kwijt! Help jij mee? ${opdracht()}`); naarSpel(); }, {puls: true, kleur: '#4cc274'}); hoekknoppen(true);
   },
   vlucht() {
     const o = w(), hex = KLEUR[o.kleur].hex; decor(o.kleur); if (o.kleur !== 'blauw' && o.kleur !== 'geel') drijfwolken();
@@ -510,7 +616,7 @@ function meet() {
   const b = cv.getBoundingClientRect(); if (!b.width || !b.height) return; dpr = min(window.devicePixelRatio || 1, 2); port = b.height > b.width;
   sc = min(b.width / (port ? 600 : 960), b.height / (port ? 900 : 600)); const ow = W, oh = H; W = b.width / sc; H = b.height / sc; cv.width = Math.round(b.width * dpr); cv.height = Math.round(b.height * dpr);
   const c = getComputedStyle(document.getElementById('safe')), q = k => (parseFloat(c['padding' + k]) || 0) / sc; veilig = {t: q('Top'), r: q('Right'), b: q('Bottom'), l: q('Left')};
-  for (const it of items) { it.x *= W / ow; it.y *= H / oh; it.by *= H / oh; } u.x *= W / ow; u.y *= H / oh; u.tx *= W / ow; u.ty *= H / oh; spoor = [];
+  for (const it of items) { it.x *= W / ow; it.y *= H / oh; it.by *= H / oh; } for (const k of race.rij) k.x *= W / ow; if (race.horde) race.horde.x *= W / ow; race.y = voet(race.baan); u.x *= W / ow; u.y *= H / oh; u.tx *= W / ow; u.ty *= H / oh; spoor = [];
 }
 
 /* ---------- vinger ---------- */
@@ -520,8 +626,9 @@ const opKnop = p => knoppen.slice().reverse().find(k => hypot(k.x - p.x, k.y - p
 cv.addEventListener('pointerdown', e => { e.preventDefault(); wek(); if (overgang) return; const p = punt(e), k = opKnop(p);
   if (k) { druk = {id: k.id, p: e.pointerId}; return; } actief = e.pointerId; vinger = p; idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
   if (scene === 'vlucht') { for (const it of items) it.vast = false; const it = items.filter(i => !i.weg && hypot(i.x - p.x, i.y - p.y) < 68).sort((a, b) => hypot(a.x - p.x, a.y - p.y) - hypot(b.x - p.x, b.y - p.y))[0]; u.doel = it || null; if (it) it.vast = true; }
+  else if (scene === 'race') raceTik(p, false);
   else if (scene === 'feest') vuurwerk(p.x, p.y, .14); else burst(p.x, p.y, ['#fff', '#ffe783', '#ff8fc4'], 6, .6); });
-cv.addEventListener('pointermove', e => { if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); });
 const los = e => { wek(); if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { bel(6, 0, .14); k.doe(); } druk = null; } if (e.pointerId === actief) { actief = null; vinger = null; } };
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('touchend', wek, {passive: true});
 for (const n of ['contextmenu', 'gesturestart', 'touchmove']) document.addEventListener(n, e => e.preventDefault(), {passive: false});
