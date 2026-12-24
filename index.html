@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Malou en de regenboog</title>
-<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop in turn: catching strawberries and fish, finding hidden foxes, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, letters and numbers to ten.">
+<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop in turn: catching strawberries and fish, finding hidden foxes, painting a butterfly, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, letters and numbers to ten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,7 +44,7 @@ const WERELD = [
   {kleur: 'geel',   ding: 'sterren',   soort: 'star',   stijl: 'zweef',  letters: true,  anders: ['blauw', 'rood', 'paars']},
   {kleur: 'groen',  ding: 'kikkers',   soort: 'frog',   stijl: 'hop', race: true,    anders: ['rood', 'geel', 'paars']},
   {kleur: 'blauw',  ding: 'visjes',    soort: 'fish',   stijl: 'zwem',   anders: ['geel', 'rood', 'oranje']},
-  {kleur: 'paars',  ding: 'vlinders',  soort: 'fly',    stijl: 'fladder', anders: ['geel', 'groen', 'oranje']},
+  {kleur: 'paars',  ding: 'vlinders',  soort: 'fly',    stijl: 'fladder', versier: true, anders: ['geel', 'groen', 'oranje']},
   {kleur: 'roze',   ding: 'zwaantjes', soort: 'swan',   stijl: 'glij',   anders: ['geel', 'blauw', 'groen']}
 ];
 const JURK  = ['#ffa9d2', '#8cc8f7', '#b98bea', '#ffd447', '#7ed39a', 'regenboog'];
@@ -394,9 +394,9 @@ let vinger = null, vlieg = []; const u = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0
 const US = .62, spelTop = () => 104 + veilig.t;
 const straks = (s, f) => wacht.push([s, f]);
 function naar(s, f) { if (overgang) return; wacht = []; overgang = {t: 0, s, f, om: false}; toon(500, 0, .4, .06, 'sine', uit, 1100); }
-function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, zoek: beginZoek, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
-const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : w().zoek ? 'zoek' : 'vlucht', f);
-const opdracht = () => w().zoek ? (scene === 'zoek' ? 'Waar zit het vosje?' : 'Kiekeboe! Waar zijn de vosjes?') : w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
+function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, zoek: beginZoek, vlinder: beginVlinder, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
+const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : w().zoek ? 'zoek' : w().versier ? 'vlinder' : 'vlucht', f);
+const opdracht = () => w().versier ? 'Maak je eigen vlinder! Kies een kleur en teken met je vinger.' : w().zoek ? (scene === 'zoek' ? 'Waar zit het vosje?' : 'Kiekeboe! Waar zijn de vosjes?') : w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
 const kleurKlaar = () => vrij === null ? naar('verf') : naar('kaart');
 
 function beginVlucht() {
@@ -438,7 +438,7 @@ function stapSpel(dt) {
   const nu = []; wacht = wacht.filter(q => (q[0] -= dt) > 0 || !nu.push(q[1])); nu.forEach(f => f());
   if (overgang) { overgang.t += dt / .5; if (!overgang.om && overgang.t >= 1) { overgang.om = true; start(overgang.s); if (overgang.f) overgang.f(); } if (overgang.t >= 2) overgang = null; }
   for (const p of deeltjes) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 1.6 * dt; p.vy += 130 * dt; p.r += dt * 4; } deeltjes = deeltjes.filter(p => p.t < p.d);
-  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt); if (scene === 'zoek') zoekStap(dt);
+  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt); if (scene === 'zoek') zoekStap(dt); if (scene === 'vlinder') vlinderStap(dt);
   if (scene === 'verf' && deel < 1 && !klaarVerf && !overgang && sT > .5) {
     const o = deel; deel = min(1, deel + dt * (vinger ? .42 : .1)); const n = floor(deel * 8); if (n > noot) { noot = n; bel(n + 2, 0, .15); }
     const b = boog(), a = PI + PI * deel, r = b.R - st.lv * b.b; if (Math.random() < .6) burst(b.cx + cos(a) * r, b.cy + sin(a) * r, [KLEUR[BANDEN[st.lv]].hex, '#fff'], 2, .5);
@@ -523,7 +523,7 @@ function hordeStuk(h, b) { // stuk snoepstok-hek op baan b
 }
 
 /* ---------- kiekeboe, vosjes! (oranje): zoeken achter struiken en bomen ---------- */
-const VOS_TOT = 8;
+const VOS_TOT = 10, UIT = 1.7; // aantal vosjes, en hoelang een gevonden vosje met zijn cijfer blijft staan
 // [soort, x, y, grootte] met x en y als deel van het scherm; y is de grond
 const PLEK_L = [['boom', .1, .56, .86], ['struik', .3, .55, .9], ['stam', .51, .58, .92], ['boom', .71, .55, .86], ['struik', .91, .6, .95], ['bladeren', .37, .88, 1.12], ['pompoen', .6, .86, 1.12], ['struik', .84, .9, 1.2]];
 const PLEK_P = [['boom', .17, .43, .92], ['struik', .5, .42, .95], ['boom', .83, .45, .92], ['stam', .32, .565, 1.02], ['pompoen', .74, .585, 1.05], ['bladeren', .2, .72, 1.12], ['struik', .56, .735, 1.1], ['struik', .84, .87, 1.2]];
@@ -547,7 +547,7 @@ function zoekStap(dt) {
   zk.plek.forEach((p, i) => {
     p.schud = max(0, p.schud - dt * .9); if (p.wie === 'vos' && !p.pop && Math.random() < dt * .25) p.schud = max(p.schud, .5);
     if (!p.pop) return; const o = p.pop; p.pop += dt;
-    if (p.wie === 'vos' && o < 1.15 && p.pop >= 1.15) { const q = uitPos(i, 1); vlieg.push({x: q.x, y: q.y, n: p.n, t: 0}); p.wie = pick(['egel', 'uil', 'konijn', 'blad']); p.pop = 0; p.laatst = T; if (!klaarT && verstopt() < min(3, VOS_TOT - gevonden)) verstop(); }
+    if (p.wie === 'vos' && o < UIT && p.pop >= UIT) { const q = uitPos(i, 1); vlieg.push({x: q.x, y: q.y, n: p.n, t: 0}); p.wie = pick(['egel', 'uil', 'konijn', 'blad']); p.pop = 0; p.laatst = T; if (!klaarT && verstopt() < min(3, VOS_TOT - gevonden)) verstop(); }
     else if (p.pop > 1.7) { p.pop = 0; p.wie = pick(['egel', 'uil', 'konijn', 'blad']); }
   });
 }
@@ -568,6 +568,46 @@ const SCHUIL = { // voorwerpen met de grond op y = 0
   pompoen(g) { E(g, 0, -40, 72, 44, '#c9481f'); for (const [x, b, k] of [[-44, 26, '#dd5a26'], [44, 26, '#d0501f'], [-23, 27, '#e8692d'], [23, 27, '#df5f28'], [0, 25, '#f27a38']]) E(g, x, -42, b, 42, k); E(g, -28, -62, 7, 12, 'rgba(255,255,255,.35)', .3); P(g, 'M-8 -80C-6 -92 -12 -100 -4 -106L10 -102C4 -96 8 -90 9 -80Z', '#5f8a3e'); S(g, 'M8 -90C26 -104 40 -92 34 -82C30 -76 24 -82 28 -87', '#7aa84e', 4); },
   bladeren(g) { P(g, 'M-86 0C-70 -40 -34 -74 0 -76C36 -74 70 -40 86 0Z', '#c9643a'); const q = seeded(77); for (let i = 0; i < 46; i++) { const x = (q() * 2 - 1) * 76, h = 72 * (1 - Math.pow(abs(x) / 88, 1.7)); E(g, x, -q() * h - 2, 12, 7, ['#ffc24d', '#ee7a4a', '#ffa53d', '#b9552f', '#ffe08a'][i % 5], q() * 3); } }
 };
+
+/* ---------- vlinder versieren (paars): vrij schilderen, gespiegeld op beide vleugels ---------- */
+// vlindermaten: midden op 0,0, vleugels tot 240 breed en van -185 tot 190 hoog; VK = pixels per eenheid
+const VK = 2, VLEUGEL = 'M6 14C10 -110 130 -215 205 -165C262 -122 196 22 14 34ZM8 30C90 26 196 56 172 134C146 212 42 172 6 54Z', VL_KL = [...BANDEN, 'regenboog'], VL_ST = ['kwast', 'hart', 'ster', 'stip'];
+const verf = document.createElement('canvas'); verf.width = 250 * VK; verf.height = 400 * VK; // enkel de rechtervleugel; links is het spiegelbeeld
+const vl = {kl: 6, st: 'kwast', fase: 'teken', t: 0, vorig: null, af: 0, stap: 0, zin: 0};
+let mijnVlinder = null; // de laatst gemaakte vlinder, ook na het sluiten van het spel
+try { const u = localStorage.getItem(SLEUTEL + '-vlinder'); if (u && u.startsWith('data:image/')) { const im = new Image(); im.onload = () => { mijnVlinder = im; }; im.src = u; } } catch (e) {}
+const vlPlek = () => { if (port) { const s = min((W - 44) / 480, H * .4 / 390); return {x: W / 2, y: H * .1 + veilig.t * .6 + 205 * s, s}; } const s = min((W - 410) / 480, (H - 130) / 390); return {x: W / 2, y: H * .53 + veilig.t * .4, s}; };
+function beginVlinder() { Object.assign(vl, {fase: 'teken', t: 0, vorig: null, af: 0, stap: 0, zin: 0}); vlWis(); }
+function vlWis() { verf.getContext('2d').clearRect(0, 0, verf.width, verf.height); vl.af = 0; }
+const vlKleur = af => { if (VL_KL[vl.kl] !== 'regenboog') return KLEUR[VL_KL[vl.kl]].hex; const f = af / 46, i = floor(f); return mix(KLEUR[BANDEN[i % 7]].hex, KLEUR[BANDEN[(i + 1) % 7]].hex, f - i); };
+function stempel(g, soort, c, x, y, s = 1) { g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 6; g.fillStyle = c; if (soort === 'ster') starPath(g, 27, 13); else if (soort === 'stip') { g.beginPath(); g.arc(0, 0, 17, 0, TAU); } else { g.beginPath(); g.moveTo(0, 24); g.bezierCurveTo(-42, -4, -22, -34, 0, -13); g.bezierCurveTo(22, -34, 42, -4, 0, 24); g.closePath(); } g.stroke(); g.fill(); g.restore(); }
+function vlVerf(p, nieuw) {
+  if (vl.fase !== 'teken' || overgang) return; const k = vlPlek(), q = {x: (p.x - k.x) / k.s, y: (p.y - k.y) / k.s}, o = nieuw || !vl.vorig ? q : vl.vorig, d = hypot(q.x - o.x, q.y - o.y); idle = 0;
+  if (vl.st !== 'kwast' && !nieuw && d < 62) return; vl.vorig = q; if (abs(q.x) > 262 || abs(q.y) > 215) return;
+  const g = verf.getContext('2d'); g.save(); g.scale(VK, VK); g.translate(0, 200); g.clip(new Path2D(VLEUGEL));
+  // elke haal komt ook gespiegeld terug, dus links en rechts tekenen geeft hetzelfde
+  const n = max(1, Math.ceil(d / 3)); for (const m of [1, -1]) { if (vl.st === 'kwast') for (let i = 1; i <= n; i++) { g.beginPath(); g.moveTo(lerp(o.x, q.x, (i - 1) / n) * m, lerp(o.y, q.y, (i - 1) / n)); g.lineTo(lerp(o.x, q.x, i / n) * m + .01, lerp(o.y, q.y, i / n)); g.strokeStyle = vlKleur(vl.af + d * i / n); g.lineWidth = 36; g.lineCap = 'round'; g.stroke(); } else stempel(g, vl.st, vlKleur(vl.af), q.x * m, q.y); } g.restore();
+  const a = vl.af; vl.af += max(d, vl.st === 'kwast' ? 8 : 46); if (floor(a / 80) !== floor(vl.af / 80) || nieuw) bel(floor(rnd(2, 10)), 0, .07);
+  if (Math.random() < .35 || nieuw) burst(p.x, p.y, [vlKleur(vl.af), '#fff'], 2, .5);
+}
+function vlKlaar() {
+  if (vl.fase !== 'teken') return; vl.fase = 'weg'; vl.t = 0; fanfare(); zeg('Wauw! Wat een prachtige vlinder!'); straks(3.2, () => zeg('Hij komt op je unicorn zitten!'));
+  const c = document.createElement('canvas'); c.width = 125; c.height = 200; c.getContext('2d').drawImage(verf, 0, 0, 125, 200); mijnVlinder = c; try { localStorage.setItem(SLEUTEL + '-vlinder', c.toDataURL('image/png')); } catch (e) {}
+  const k = vlPlek(); burst(k.x, k.y, BANDEN.map(b => KLEUR[b].hex), 60, 1.6); straks(7, kleurKlaar);
+}
+function vlinderStap(dt) {
+  vl.t += dt; if (!vinger) vl.vorig = null; if (vl.fase !== 'teken') return;
+  if (idle > 9) { idle = 0; zeg(vl.af > 260 ? 'Is je vlinder klaar? Tik op het groene knopje!' : opdracht()); }
+}
+const vleugels = new Path2D(VLEUGEL);
+function vlinder(g, img, slag = 1) { // slag: 1 = vleugels open, 0 = dicht
+  for (const m of [1, -1]) { g.save(); g.scale(m * slag, 1); g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 26; g.stroke(vleugels); g.fillStyle = '#fffafd'; g.fill(vleugels); if (img) g.drawImage(img, 0, -200, 250, 400);
+    g.strokeStyle = 'rgba(122,74,170,.5)'; g.lineWidth = 4.5; g.stroke(VL_LIJN); g.strokeStyle = '#6d3f97'; g.lineWidth = 9; g.stroke(vleugels); g.restore(); }
+  S(g, 'M-10 -100Q-26 -160 -58 -170M10 -100Q26 -160 58 -170', '#5b3570', 8); E(g, -60, -171, 12, 12, '#ff8fc4'); E(g, 60, -171, 12, 12, '#ff8fc4');
+  E(g, 0, 26, 20, 92, grad(g, -20, 0, 20, 0, '#8a55b8', '#5b3570')); S(g, 'M-17 14Q0 22 17 14M-18 44Q0 52 18 44M-14 74Q0 82 14 74', '#b98bea', 5);
+  E(g, 0, -80, 38, 36, '#7a4aa0'); for (const q of [-14, 14]) { E(g, q, -84, 8, 10, '#fff'); E(g, q + 1, -83, 4.6, 6.4, '#33204a'); E(g, q * 1.7, -70, 6, 4.4, '#ff9ac4'); } S(g, 'M-9 -65Q0 -56 9 -65', '#fff', 4);
+}
+const VL_LIJN = new Path2D('M70 -28C70 -100 130 -146 172 -128C200 -108 150 -40 70 -28ZM62 62C100 58 146 78 134 114C116 148 74 116 62 62Z');
 
 /* ---------- de route: haltes 0-6 zijn de spelletjes, 7 is het kasteel ---------- */
 const ROUTE_L = [[.1, .84], [.27, .72], [.44, .86], [.62, .74], [.81, .85], [.9, .57], [.7, .47], [.47, .45]], ROUTE_P = [[.2, .92], [.58, .885], [.82, .775], [.46, .715], [.17, .615], [.5, .53], [.82, .44], [.44, .345]];
@@ -728,6 +768,7 @@ const SCENE = {
     if (kk.bezig && !L) { const e = ease(kk.erin); if (e < 1) { X.globalAlpha = clamp((1 - e) * 4, 0, 1); zet(g => unicorn(g, T, {draf: e > 0 ? 1 : .12}), p.x, p.y - 26 + e * 6, us * (1 - e * .6), 0, -1); X.globalAlpha = 1; } } // naar binnen
     else if (!L && n > 6) zet(g => unicorn(g, T, {draf: .12}), p.x - 105 * z, p.y - 12, us);
     else zet(g => unicorn(g, T, {draf: L ? 1 : .12}), p.x - (L ? 0 : 6), p.y - (L ? 26 : rr + 30) - (L ? abs(sin(T * 9)) * 6 : 0), us, 0, kant);
+    if (mijnVlinder && !kk.bezig) zet(g => vlinder(g, mijnVlinder, .6 + sin(T * 12) * .4), p.x + 62 + sin(T * 1.3) * 16, p.y - rr - 118 + sin(T * 2.1) * 12, .12, sin(T) * .2);
     if (!L && n < 7 && idle > 4) { const q = halte(n); hand(q.x + 10, q.y + 12 + abs(sin(T * 4)) * 12); } hoekknoppen(true);
   },
   race() {
@@ -761,6 +802,25 @@ const SCENE = {
       d.forEach((v, i) => E(X, (veel ? 42 : 38) + v[0] * 22, v[1] * 22, 9, 9, i < 5 ? KLEUR.groen.hex : KLEUR.oranje.hex)); X.restore(); }
     knoppen.push({id: 'herhaal', x: W / 2, y: 110 + veilig.t, r: 62, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
+  vlinder() {
+    decor('paars'); drijfwolken(); const k = vlPlek(), t = vl.t;
+    if (vl.fase === 'weg') { // de vlinder vliegt rond en landt op de hoorn
+      const us = port ? 1 : min(1, H / 640), in1 = ease(clamp((t - .6) / 1.6, 0, 1)), ux = lerp(-220, W / 2 - 40 * us, in1), uy = H * (port ? .8 : .78), hop = t > 5 ? abs(sin(T * 6)) * 16 : 0; E(X, ux, uy + 90 * us, 110 * us, 12, 'rgba(60,40,120,.2)'); zet(g => unicorn(g, T, {draf: in1 < 1 ? 1 : .12}), ux, uy - hop, us);
+      const e = ease(clamp(t / 1.3, 0, 1)), l = ease(clamp((t - 3.7) / 1.2, 0, 1)), a = clamp(t - .4, 0, 1), x = lerp(k.x + sin(t * 1.9) * W * .3 * a, ux + 143 * us, l), y = lerp(k.y - H * .1 * e + sin(t * 3.1) * H * .13 * a, uy - 205 * us - hop, l);
+      if (Math.random() < .4) burst(x, y, BANDEN.map(b => KLEUR[b].hex), 1, .4); zet(g => vlinder(g, verf, l === 1 ? .7 + sin(T * 4) * .3 : .6 + sin(T * 13) * .4), x, y, lerp(k.s, port ? .36 : .34, e), sin(t * 2) * .16 * (1 - l)); hoekknoppen(true); return; }
+    zet(g => vlinder(g, verf, 1), k.x, k.y + 0, k.s);
+    const r = port ? min(36, H * .032) : min(33, H * .055), st = min(98, (H - 200) / 4), y0 = 132 + veilig.t * .5;
+    const rond = (x, y, aan, teken, id, doe) => { const q = r * (aan ? 1.14 : .96); E(X, x, y + 4, q, q, 'rgba(60,40,120,.28)'); E(X, x, y, q, q, '#fff'); teken(x, y, q); if (aan) { X.beginPath(); X.arc(x, y, q + 3, 0, TAU); X.strokeStyle = '#c23a86'; X.lineWidth = 5; X.stroke(); } knoppen.push({id, x, y, r: r + 7, doe}); };
+    VL_KL.forEach((c, i) => { const x = port ? W / 2 + (i % 4 - 1.5) * W * .215 : 62 + veilig.l + (i % 2) * 82, y = port ? H * .6 + floor(i / 4) * r * 2.55 : y0 + floor(i / 2) * st;
+      rond(x, y, vl.kl === i, (a, b, q) => { X.save(); X.translate(a, b); E(X, 0, 0, q * .82, q * .82, c === 'regenboog' ? regen(X, -q * .8, q * .8) : grad(X, 0, -q, 0, q, light(KLEUR[c].hex, .25), KLEUR[c].hex)); X.restore(); }, 'kl' + i, () => { vl.kl = i; zeg(c === 'regenboog' ? 'Regenboog!' : c[0].toUpperCase() + c.slice(1) + '!'); }); });
+    const nu = VL_KL[vl.kl] === 'regenboog' ? '#ff7fbd' : KLEUR[VL_KL[vl.kl]].hex, rx = W - 62 - veilig.r;
+    VL_ST.forEach((c, i) => { const x = port ? W / 2 + (i - 2) * W * .172 : rx - 82 + (i % 2) * 82, y = port ? H * .6 + r * 5.3 : y0 + floor(i / 2) * st;
+      rond(x, y, vl.st === c, (a, b, q) => { if (c !== 'kwast') stempel(X, c, nu, a, b + 1, q / 38); else zet(g => { S(g, 'M14 -20L-2 0', '#c98a4b', 9); P(g, 'M-9 -4L5 7C2 22 -10 24 -22 21C-14 16 -16 4 -9 -4Z', nu); S(g, 'M-6 -6L6 4', '#b9b2c9', 6); }, a, b, q / 34); }, 'st' + i, () => { vl.st = c; }); });
+    rond(port ? W / 2 + 2 * W * .172 : rx - 41, port ? H * .6 + r * 5.3 : y0 + st * 2, false, (a, b, q) => zet(opnieuw, a, b, q / 62), 'wis', () => { vlWis(); toon(700, 0, .3, .1, 'sine', uit, 260); }); // opnieuw beginnen
+    { const a = knoppen[knoppen.length - 1]; E(X, a.x, a.y, r * .8, r * .8, '#b7a6dd'); zet(opnieuw, a.x, a.y, r / 62); }
+    if (vl.af > 260) knop('klaar', port ? W / 2 : rx - 41, port ? H * .6 + r * 9 : y0 + st * 3.15, port ? min(58, H * .05) : min(54, H * .085), g => S(g, 'M-22 1L-7 17L23 -16', '#fff', 11), vlKlaar, {puls: true, kleur: '#4cc274'});
+    else if (!vinger && sT > 1.5) hand(k.x + 110 * k.s + sin(T * 2) * 50 * k.s, k.y - 90 * k.s + cos(T * 2) * 26 * k.s); hoekknoppen(true);
+  },
   zoek() {
     decor('oranje'); const us = port ? .72 : min(.68, H / 860), ux = port ? W * .27 : W * .14, uy = (port ? H * .955 : H * .93) - 88 * us, blij = zk.juich < 1.6 || klaarT;
     const lagen = zk.plek.map((p, i) => ({y: plekPos(i).y, f() {
@@ -775,8 +835,10 @@ const SCENE = {
     lagen.sort((a, b) => a.y - b.y).forEach(l => l.f());
     for (let i = 0; i < 16; i++) { const y = (T * (26 + i % 5 * 7) + i * 131) % (H + 40) - 20, x = (i * 173 + sin(T * 1.2 + i) * 34 + W) % W; E(X, x, y, 7.5, 4.4, ['#ffc24d', '#ee7a4a', '#ffa53d', '#d9653a'][i % 4], T * 1.4 + i); }
     if (!klaarT && ((sT > 2.5 && sT < 9 && !gevonden) || hint > 0)) { const i = zk.plek.findIndex(p => p.wie === 'vos' && !p.pop); if (i >= 0) { const q = plekPos(i); hand(q.x + 8, q.y - 34 * q.s + abs(sin(T * 4)) * 14); } }
-    const af = 47, pw = VOS_TOT * af + 16; X.beginPath(); X.roundRect(W / 2 - pw / 2, 16 + veilig.t, pw, 62, 31); X.fillStyle = 'rgba(255,255,255,.9)'; X.fill();
-    for (let i = 0; i < VOS_TOT; i++) { const x = W / 2 + (i - (VOS_TOT - 1) / 2) * af, y = 47 + veilig.t, v = vlieg.find(q => q.n === i); if (!v || v.t < 1) { X.globalAlpha = .26; toonDing(X, 'fox', KLEUR.oranje.hex, x, y, .5); X.globalAlpha = 1; } if (v) { const e = ease(v.t); toonDing(X, 'fox', KLEUR.oranje.hex, lerp(v.x, x, e), lerp(v.y, y, e) - sin(e * PI) * 50, lerp(1.05, .52, e) + (klaarT ? sin(T * 9 + i) * .05 : 0), (1 - e) * TAU); } }
+    const af = port ? 43 : 50, pw = VOS_TOT * af + 16; X.beginPath(); X.roundRect(W / 2 - pw / 2, 14 + veilig.t, pw, 74, 34); X.fillStyle = 'rgba(255,255,255,.92)'; X.fill();
+    zk.plek.forEach((p, i) => { if (p.wie !== 'vos' || !p.pop || p.n !== gevonden - 1) return; const v = uitPos(i, 1), q = plekPos(i), z = ease(min(1, p.pop * 3.5)) * (1 + sin(T * 6) * .04), x = clamp(v.x, 70, W - 70), y = max(150 + veilig.t, v.y - 108 * q.s); // groot cijfer boven het vosje
+      E(X, x, y + 5, 47 * z, 47 * z, 'rgba(110,50,20,.25)'); E(X, x, y, 47 * z, 47 * z, KLEUR.oranje.hex); E(X, x, y, 40 * z, 40 * z, '#fff'); cijfer(p.n + 1, x, y, 66 * z, '#a8420c'); });
+    for (let i = 0; i < VOS_TOT; i++) { const x = W / 2 + (i - (VOS_TOT - 1) / 2) * af, y = 39 + veilig.t, v = vlieg.find(q => q.n === i), al = v && v.t === 1; if (!al) { X.globalAlpha = .26; toonDing(X, 'fox', KLEUR.oranje.hex, x, y, .46); X.globalAlpha = 1; } cijfer(i + 1, x, y + 34, 23, al ? '#a8420c' : '#cdbfb4'); if (v) { const e = ease(v.t); toonDing(X, 'fox', KLEUR.oranje.hex, lerp(v.x, x, e), lerp(v.y, y, e) - sin(e * PI) * 50, lerp(1.05, .48, e) + (klaarT ? sin(T * 9 + i) * .05 : 0), (1 - e) * TAU); } }
     knoppen.push({id: 'herhaal', x: W / 2, y: 47 + veilig.t, r: 40, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
   kleed() {
@@ -823,6 +885,7 @@ const SCENE = {
   feest() {
     decor('thuis'); const b = boog(); regenboogAchter(b, 7); drijfwolken(); const s = port ? .92 : min(1, H / 640), y = H * .93, j = abs(sin(T * 4.2)), k = abs(cos(T * 4.2));
     zet(g => unicorn(g, T, {rijdt: false, draf: .5}), port ? W * .27 : W * .22, y - 72 * s - j * 46, s, sin(T * 4.2) * .12); zet(g => prinses(g, T, 1), port ? W * .76 : W * .78, y - k * 40, s * 1.3, sin(T * 4.2) * .07);
+    if (mijnVlinder) zet(g => vlinder(g, mijnVlinder, .6 + sin(T * 12) * .4), W * ((port ? .5 : .4) + sin(T * .7) * (port ? .34 : .26)), H * (.33 + sin(T * 1.3) * .08), port ? .3 : .27, sin(T) * .15);
     const px = port ? 78 : min(84, H * .13); titel('Hoera!', W / 2, veilig.t + H * .14, px * (1 + sin(T * 5) * .03));
     if (sT > 6) { knop('weer', W / 2 - 72, H * .62, 56, opnieuw, () => { zeg('Nog een keer!'); st.lv = 0; bewaar(); naar('kaart'); }); knop('route', W / 2 + 72, H * .62, 56, bolletjes, () => naar('kaart'), {puls: true, kleur: '#4cc274'}); } hoekknoppen(false);
   }
@@ -854,9 +917,10 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); wek(); if (overgan
   if (scene === 'vlucht') { for (const it of items) it.vast = false; const it = items.filter(i => !i.weg && hypot(i.x - p.x, i.y - p.y) < 68).sort((a, b) => hypot(a.x - p.x, a.y - p.y) - hypot(b.x - p.x, b.y - p.y))[0]; u.doel = it || null; if (it) it.vast = true; }
   else if (scene === 'race') raceTik(p, false);
   else if (scene === 'zoek') zoekTik(p);
+  else if (scene === 'vlinder') vlVerf(p, true);
   else if (scene === 'letters') { le.p = p; letterRaak(p); burst(p.x, p.y, ['#fff', '#ffe783'], 4, .4); }
   else if (scene === 'feest') vuurwerk(p.x, p.y, .14); else burst(p.x, p.y, ['#fff', '#ffe783', '#ff8fc4'], 6, .6); });
-cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); });
+cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); if (scene === 'vlinder') vlVerf(p, false); });
 // voor ouders: het kasteel op de kaart 3 tellen indrukken opent alle spelletjes
 const los = e => { wek(); if (e.pointerId === schuift) { schuift = null; bewaar(); return; } if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { if (k.id === 'kasteel' && performance.now() - druk.t > 2500) { st.open = 6; bewaar(); fanfare(); zeg('Alle spelletjes zijn open!'); } else { bel(6, 0, .14); k.doe(); } } druk = null; } if (e.pointerId === actief) { actief = null; vinger = null; } };
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('touchend', wek, {passive: true});
