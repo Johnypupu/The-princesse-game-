@@ -70,19 +70,20 @@ function starPath(g, r, r2 = r * .52, n = 5) { g.beginPath(); for (let i = 0; i 
 
 /* ---------- bewaren ---------- */
 const SLEUTEL = 'malou-regenboog-1';
-const st = {lv: 0, jurk: 0, manen: 0, bril: 0, stil: false};
+const st = {lv: 0, jurk: 0, manen: 0, bril: 0, stil: false, muz: .6};
 try { const o = JSON.parse(localStorage.getItem(SLEUTEL) || '{}'); for (const k in st) if (typeof o[k] === typeof st[k]) st[k] = o[k]; } catch (e) {}
-st.lv = clamp(floor(st.lv), 0, 6); for (const k of ['jurk', 'manen', 'bril']) st[k] = clamp(floor(st[k]), 0, 5);
+st.lv = clamp(floor(st.lv), 0, 6); st.muz = clamp(st.muz, 0, 1); for (const k of ['jurk', 'manen', 'bril']) st[k] = clamp(floor(st[k]), 0, 5);
 const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify(st)); } catch (e) {} };
 
 /* ---------- geluid ---------- */
+const muziekSterkte = () => st.muz * st.muz * .84; // kwadratisch: klinkt gelijkmatiger; .6 is de standaard
 let ac, uit, muziek, nextT = 0, stap = 0;
 function wek() {
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       uit = ac.createGain(); uit.gain.value = st.stil ? 0 : 1; uit.connect(ac.destination);
-      muziek = ac.createGain(); muziek.gain.value = .3; muziek.connect(uit);
+      muziek = ac.createGain(); muziek.gain.value = muziekSterkte(); muziek.connect(uit);
       setInterval(speelMuziek, 150);
     }
     if (ac.state !== 'running') ac.resume().catch(() => {});
@@ -551,7 +552,22 @@ const speaker = g => { P(g, 'M-26 -10L-12 -10L4 -24L4 24L-12 10L-26 10Z', '#fff'
 const opnieuw = g => { S(g, 'M20 -14A25 25 0 1 0 25 6', '#fff', 9); P(g, 'M28 -32L30 -4L4 -12Z', '#fff'); };
 function hoekknoppen(thuis) {
   const y = 38 + veilig.t; if (thuis) knop('thuis', 38 + veilig.l, y, 25, huis, () => { if (synth) synth.cancel(); naar('start'); }, {kleur: '#8f7be0', raak: 34});
-  knop('geluid', W - 38 - veilig.r, y, 25, speaker, () => { st.stil = !st.stil; bewaar(); if (uit) uit.gain.value = st.stil ? 0 : 1; if (st.stil && synth) synth.cancel(); }, {kleur: '#8f7be0', raak: 34});
+  knop('geluid', W - 38 - veilig.r, y, 25, speaker, () => { paneel = true; }, {kleur: '#8f7be0', raak: 34});
+}
+// geluidspaneel: de schuif regelt enkel het muziekje; stem en geluidjes blijven even luid
+let paneel = false, schuift = null;
+const schuif = () => { const b = min(W * .84, 520); return {b, x: W / 2 - b / 2 + 82, l: b - 164, y: H / 2 - 42}; };
+function zetStil(v) { st.stil = v; if (uit) uit.gain.value = v ? 0 : 1; if (v && synth) synth.cancel(); }
+function zetMuziek(x) { const q = schuif(); st.muz = clamp((x - q.x) / q.l, 0, 1); if (st.muz < .04) st.muz = 0; if (st.stil) zetStil(false); if (muziek) muziek.gain.setTargetAtTime(muziekSterkte(), ac.currentTime, .03); }
+const noot8 = (g, s, uitk) => { g.save(); g.scale(s, s); E(g, -8, 13, 9, 7, '#8f7be0', -.3); S(g, 'M-0.5 12V-18Q12 -14 12 -2', '#8f7be0', 5); if (uitk) S(g, 'M-20 -18L18 22', '#f0384a', 5); g.restore(); };
+function tekenPaneel() {
+  knoppen = []; const q = schuif(), cy = H / 2, x = q.x + q.l * st.muz; X.fillStyle = 'rgba(40,20,80,.45)'; X.fillRect(-5, -5, W + 10, H + 10);
+  X.beginPath(); X.roundRect(W / 2 - q.b / 2, cy - 130, q.b, 260, 44); X.fillStyle = '#fff'; X.fill();
+  zet(g => noot8(g, .85, st.muz === 0), q.x - 42, q.y, 1); zet(g => noot8(g, 1.45), q.x + q.l + 44, q.y, 1);
+  X.beginPath(); X.roundRect(q.x, q.y - 11, q.l, 22, 11); X.fillStyle = '#e8e1f7'; X.fill(); if (x > q.x + 4) { X.beginPath(); X.roundRect(q.x, q.y - 11, x - q.x, 22, 11); X.fillStyle = regen(X, q.x, q.x + q.l); X.fill(); }
+  E(X, x, q.y + 4, 29, 29, 'rgba(60,40,120,.25)'); E(X, x, q.y, 29, 29, '#fff'); E(X, x, q.y, 22, 22, st.stil ? '#c3b5ea' : '#ff6fae');
+  knop('stil', W / 2 - 72, cy + 62, 42, speaker, () => { zetStil(!st.stil); bewaar(); }, {kleur: st.stil ? '#b9b2c9' : '#8f7be0'});
+  knop('sluit', W / 2 + 72, cy + 62, 42, g => S(g, 'M-20 1L-6 16L21 -15', '#fff', 11), () => { paneel = false; bewaar(); }, {kleur: '#4cc274'});
 }
 function titel(regel, x, y, px) { X.font = `800 ${px}px "Baloo 2","Chalkboard SE","Comic Sans MS",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.strokeStyle = '#fff'; X.lineWidth = px * .26; X.strokeText(regel, x, y); X.fillStyle = '#c23a86'; X.fillText(regel, x, y); }
 function zet(f, x, y, s, r = 0, sx = 1) { X.save(); X.translate(x, y); X.rotate(r); X.scale(s * sx, s); f(X); X.restore(); }
@@ -687,6 +703,7 @@ function hand(x, y) { X.save(); X.translate(x, y); X.rotate(-.3); for (const [k,
 function teken() {
   X.setTransform(sc * dpr, 0, 0, sc * dpr, 0, 0); knoppen = []; SCENE[scene]();
   for (const p of deeltjes) { X.save(); X.translate(p.x, p.y); X.rotate(p.r); X.globalAlpha = clamp((1 - p.t / p.d) * 1.6, 0, 1); starPath(X, p.s, p.s * .45); X.fillStyle = p.c; X.fill(); X.restore(); }
+  if (paneel) tekenPaneel();
   if (overgang) { const t = overgang.t, D = hypot(W, H) / 2 + 60, q = t < 1 ? 1 - ease(t) : ease(min(1, t - 1)); // regenboogringen die dicht- en opengaan
     for (let i = 0; i < 7; i++) { const r = max(0, D * q + i * 26 * (1 - q * .3)); X.beginPath(); X.rect(-5, -5, W + 10, H + 10); if (q > 0) X.arc(W / 2, H / 2, r, 0, TAU, true); X.fillStyle = light(KLEUR[BANDEN[i]].hex, .35); X.fill(); } }
 }
@@ -702,20 +719,22 @@ let actief = null, druk = null;
 const punt = e => { const b = cv.getBoundingClientRect(); return {x: (e.clientX - b.left) / sc, y: (e.clientY - b.top) / sc}; };
 const opKnop = p => knoppen.slice().reverse().find(k => hypot(k.x - p.x, k.y - p.y) < k.r + 6);
 cv.addEventListener('pointerdown', e => { e.preventDefault(); wek(); if (overgang) return; const p = punt(e), k = opKnop(p);
+  if (paneel && !k) { const q = schuif(); if (p.x > q.x - 65 && p.x < q.x + q.l + 65 && abs(p.y - q.y) < 48) { schuift = e.pointerId; try { cv.setPointerCapture(schuift); } catch (x) {} zetMuziek(p.x); } else if (abs(p.x - W / 2) > q.b / 2 || abs(p.y - H / 2) > 130) { paneel = false; bewaar(); } return; }
   if (k) { druk = {id: k.id, p: e.pointerId}; return; } actief = e.pointerId; vinger = p; idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
   if (scene === 'vlucht') { for (const it of items) it.vast = false; const it = items.filter(i => !i.weg && hypot(i.x - p.x, i.y - p.y) < 68).sort((a, b) => hypot(a.x - p.x, a.y - p.y) - hypot(b.x - p.x, b.y - p.y))[0]; u.doel = it || null; if (it) it.vast = true; }
   else if (scene === 'race') raceTik(p, false);
   else if (scene === 'letters') { le.p = p; letterRaak(p); burst(p.x, p.y, ['#fff', '#ffe783'], 4, .4); }
   else if (scene === 'feest') vuurwerk(p.x, p.y, .14); else burst(p.x, p.y, ['#fff', '#ffe783', '#ff8fc4'], 6, .6); });
-cv.addEventListener('pointermove', e => { if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); });
-const los = e => { wek(); if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { bel(6, 0, .14); k.doe(); } druk = null; } if (e.pointerId === actief) { actief = null; vinger = null; } };
+cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); });
+const los = e => { wek(); if (e.pointerId === schuift) { schuift = null; bewaar(); return; } if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { bel(6, 0, .14); k.doe(); } druk = null; } if (e.pointerId === actief) { actief = null; vinger = null; } };
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('touchend', wek, {passive: true});
 for (const n of ['contextmenu', 'gesturestart', 'touchmove']) document.addEventListener(n, e => e.preventDefault(), {passive: false});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (synth) synth.cancel(); if (ac) ac.suspend().catch(() => {}); } else if (ac) ac.resume().catch(() => {}); });
 
 const ro = new ResizeObserver(meet); ro.observe(cv); meet();
 let vorig = performance.now();
-function lus(n) { const dt = clamp((n - vorig) / 1000, .001, .05); vorig = n; stapSpel(dt); teken(); requestAnimationFrame(lus); }
+function lus(n) { const dt = clamp((n - vorig) / 1000, .001, .05); vorig = n; if (!paneel) stapSpel(dt); teken(); // het spel wacht zolang het geluidspaneel openstaat
+  requestAnimationFrame(lus); }
 requestAnimationFrame(lus);
 </script>
 </body>
