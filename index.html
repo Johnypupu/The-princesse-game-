@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Malou en de regenboog</title>
-<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop in turn: catching strawberries, foxes and more, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, letters and numbers to ten.">
+<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop in turn: catching strawberries and fish, finding hidden foxes, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, letters and numbers to ten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +40,7 @@ const BANDEN = Object.keys(KLEUR);
 // "anders" = de foute kleuren in dat wereldje, bewust ver van de juiste kleur
 const WERELD = [
   {kleur: 'rood',   ding: 'aardbeien', soort: 'berry',  stijl: 'val',    anders: ['geel', 'blauw', 'groen']},
-  {kleur: 'oranje', ding: 'vosjes',    soort: 'fox',    stijl: 'stijg',  anders: ['blauw', 'paars', 'groen']},
+  {kleur: 'oranje', ding: 'vosjes',    soort: 'fox',    stijl: 'stijg',  zoek: true,  anders: ['blauw', 'paars', 'groen']},
   {kleur: 'geel',   ding: 'sterren',   soort: 'star',   stijl: 'zweef',  letters: true,  anders: ['blauw', 'rood', 'paars']},
   {kleur: 'groen',  ding: 'kikkers',   soort: 'frog',   stijl: 'hop', race: true,    anders: ['rood', 'geel', 'paars']},
   {kleur: 'blauw',  ding: 'visjes',    soort: 'fish',   stijl: 'zwem',   anders: ['geel', 'rood', 'oranje']},
@@ -163,6 +163,14 @@ const DING = {
     E(g, -14, -17, 4.6, 5.4, '#33204a'); E(g, 14, -17, 4.6, 5.4, '#33204a'); E(g, -12.6, -19, 1.6, 1.8, '#fff'); E(g, 15.4, -19, 1.6, 1.8, '#fff');
     S(g, 'M-14 4Q0 15 14 4', '#33204a', 2.8); E(g, -23, 4, 4.5, 3, '#ff9a9a'); E(g, 23, 4, 4.5, 3, '#ff9a9a');
   },
+  vosje(g, c) { // heel vosje, zittend
+    P(g, 'M14 40C44 44 52 16 40 -4C38 12 26 18 16 24Z', dark(c, .1)); P(g, 'M40 -4C47 8 46 18 42 24C38 18 35 12 34 7C37 4 39 0 40 -4Z', '#fff6ec');
+    P(g, 'M-20 44C-26 20 -16 4 0 4C16 4 26 20 20 44Z', c); P(g, 'M-11 44C-14 26 -8 14 0 14C8 14 14 26 11 44Z', '#fff6ec'); E(g, -13, 45, 9, 5, '#5b3530'); E(g, 13, 45, 9, 5, '#5b3530');
+    g.save(); g.translate(0, -16); g.scale(.92, .92); DING.fox(g, c); S(g, 'M-6 25Q0 31 6 25', '#33204a', 2); g.restore();
+  },
+  egel(g) { g.beginPath(); for (let i = 0; i <= 26; i++) { const a = PI * 1.12 - i / 26 * PI * 1.3, q = i % 2 ? 30 : 42; g.lineTo(-4 + cos(a) * q * 1.08, 10 - sin(a) * q); } g.closePath(); g.fillStyle = '#7d5238'; g.fill(); P(g, 'M-34 14C-30 34 24 36 40 18C44 13 40 8 34 8C26 -8 6 -8 -2 8C-14 6 -28 6 -34 14Z', '#f3cfa4'); E(g, 41, 13, 5, 5, '#33204a'); E(g, 20, 6, 4, 5, '#33204a'); E(g, 21.4, 4, 1.5, 1.7, '#fff'); E(g, 13, 17, 5, 3.4, '#ff9a8a'); S(g, 'M26 20Q31 24 35 19', '#33204a', 2.4); E(g, -16, 32, 8, 4.5, '#d9a877'); E(g, 16, 32, 8, 4.5, '#d9a877'); },
+  uil(g) { P(g, 'M-28 -40L-10 -26H10L28 -40C34 -10 34 40 0 42C-34 40 -34 -10 -28 -40Z', '#8f6bb5'); P(g, 'M-29 -6C-42 8 -38 28 -24 32C-20 18 -22 4 -29 -6ZM29 -6C42 8 38 28 24 32C20 18 22 4 29 -6Z', '#74529a'); E(g, 0, 20, 17, 19, '#e6d3f3'); S(g, 'M-8 12q4 5 8 0q4 5 8 0M-8 23q4 5 8 0q4 5 8 0', '#a98cc8', 2.6); for (const q of [-13, 13]) { E(g, q, -12, 14, 14, '#fff'); E(g, q, -12, 7, 8, '#33204a'); E(g, q + 2.4, -15, 2.5, 2.8, '#fff'); } P(g, 'M-6 -4H6L0 7Z', '#ffa92e'); E(g, -8, 42, 7, 4, '#ffa92e'); E(g, 8, 42, 7, 4, '#ffa92e'); },
+  konijn(g) { for (const q of [-1, 1]) { E(g, q * 13, -34, 9, 23, '#efe6ee', q * .16); E(g, q * 13, -33, 4.5, 16, '#ffb9d0', q * .16); } E(g, 0, 26, 23, 20, '#efe6ee'); E(g, 0, 29, 13, 13, '#fff'); E(g, 0, -2, 28, 24, '#f8f1f7'); E(g, -11, -4, 4.4, 5.6, '#33204a'); E(g, 11, -4, 4.4, 5.6, '#33204a'); E(g, -9.6, -6, 1.6, 1.8, '#fff'); E(g, 12.4, -6, 1.6, 1.8, '#fff'); E(g, 0, 4, 4, 3, '#ff8fb4'); S(g, 'M-6 9Q-3 13 0 9Q3 13 6 9', '#33204a', 2.2); g.fillStyle = '#fff'; g.fillRect(-3, 11.5, 6, 6); E(g, -19, 5, 5, 3.4, '#ffaab8'); E(g, 19, 5, 5, 3.4, '#ffaab8'); E(g, -12, 43, 10, 5, '#efe6ee'); E(g, 12, 43, 10, 5, '#efe6ee'); },
   leegster(g, c) { g.lineJoin = 'round'; starPath(g, 36, 22); g.fillStyle = g.strokeStyle = grad(g, -20, -30, 20, 30, light(c, .4), c, dark(c, .1)); g.lineWidth = 12; g.stroke(); g.fill(); },
   maan(g) { P(g, 'M14 -38A38 38 0 1 0 38 14A31 31 0 0 1 14 -38Z', grad(g, -30, -30, 20, 36, '#fff3b8', '#ffc93d')); S(g, 'M-22 -4Q-17 -9 -12 -4', '#33204a', 3); S(g, 'M-15 13Q-6 20 1 14', '#33204a', 3); E(g, -24, 6, 4.6, 3.2, '#ffa58f'); },
   lolly(g) { S(g, 'M0 8V46', '#fff', 7); S(g, 'M2 12V46', '#d9cdf2', 2.4); E(g, 0, -12, 29, 29, '#ff7fbd'); g.beginPath(); for (let a = 0; a < 14.5; a += .2) g.lineTo(cos(a) * a * 1.85, -12 + sin(a) * a * 1.85); g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineCap = 'round'; g.stroke(); P(g, 'M0 20L-15 11L-15 29ZM0 20L15 11L15 29Z', '#9350dd'); E(g, 0, 20, 5, 5, '#b98bea'); },
@@ -329,10 +337,10 @@ const DECOR = {
       for (let i = 0; i < W / 85; i++) { const x = (i + r() * .7) * 85, s = .5 + k * .12, yy = y + 18; for (const a of [-1, 0, 1]) E(g, x + a * 18 * s, yy - (a ? 0 : 9) * s, 16 * s, 11 * s, '#3c8f46', a * .5); P(g, `M${x - 9 * s} ${yy + 4 * s}h${18 * s}q${-2 * s} ${18 * s} ${-9 * s} ${22 * s}q${-7 * s} ${-4 * s} ${-9 * s} ${-22 * s}Z`, '#e83a4b'); } }
   },
   oranje(g, r) {
-    lucht(g, '#ffcf9a', '#ffe3b5', '#fff1cf'); E(g, W * .24, H * .3, 78, 78, '#fff0b8'); heuvel(g, H * .62, 26, 2, '#f7c27e');
-    for (let i = 0; i < W / 90; i++) boom(g, (i + r()) * 90, H * .7, .6 + r() * .25, pick2(r, ['#f9b562', '#f59d57', '#f7c55e'])); heuvel(g, H * .72, 16, 4, '#eda45a');
-    for (let i = 0; i < W / 150; i++) boom(g, (i + r() * .8) * 150 + 20, H * .87, .95 + r() * .4, pick2(r, ['#ee7d34', '#f39b2e', '#dd5f3a'])); heuvel(g, H * .85, 12, 1, '#d98343');
-    for (let i = 0; i < W / 14; i++) E(g, r() * W, H * (.88 + r() * .12), 6, 3.6, pick2(r, ['#ffd06a', '#f2683c', '#ffa53d', '#b9552f']), r() * 3);
+    lucht(g, '#ffcf9a', '#ffe3b5', '#fff1cf'); const y = H * (port ? .27 : .36); E(g, W * .3, y * .62, 58, 58, '#fff3c0'); heuvel(g, y - 34, 20, 2, '#f9cf8f');
+    for (let i = 0; i < W / 62; i++) boom(g, (i + r()) * 62, y + 12 + r() * 10, .55 + r() * .3, pick2(r, ['#f7bd6d', '#f3a762', '#f5cb74', '#ec9a68'])); heuvel(g, y, 9, 4, '#f6cb86'); heuvel(g, lerp(y, H, .42), 11, 1, '#f1bd74'); heuvel(g, lerp(y, H, .78), 9, 5, '#e9ad63');
+    for (let i = 0; i < W * H / 3600; i++) E(g, r() * W, lerp(y + 24, H, r()), 5.5, 3.2, pick2(r, ['#ffe08a', '#ee7a4a', '#ffa53d', '#c9643a', '#d9893f']), r() * 3);
+    for (let i = 0; i < 9; i++) { const x = r() * W, v = lerp(y + 40, H - 8, r()); P(g, `M${x - 4} ${v}h8l-2 -12h-4Z`, '#fff6e6'); E(g, x, v - 13, 11, 7.5, '#d8483f'); E(g, x - 4, v - 15, 2, 1.7, '#fff'); E(g, x + 4, v - 13, 2, 1.7, '#fff'); }
   },
   geel(g, r) {
     lucht(g, '#27307a', '#5a4fae', '#c58ad0'); for (let i = 0; i < 90; i++) E(g, r() * W, r() * H * .8, .8 + r() * 1.8, .8 + r() * 1.8, 'rgba(255,255,255,.75)');
@@ -385,10 +393,10 @@ let vrij = null, scene = 'start', T = 0, sT = 0, overgang = null, knoppen = [], 
 let vinger = null, vlieg = []; const u = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, f: 1, fd: 1, doel: null}; let spoor = [];
 const US = .62, spelTop = () => 104 + veilig.t;
 const straks = (s, f) => wacht.push([s, f]);
-function naar(s, f) { if (overgang) return; overgang = {t: 0, s, f, om: false}; toon(500, 0, .4, .06, 'sine', uit, 1100); }
-function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
-const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : 'vlucht', f);
-const opdracht = () => w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
+function naar(s, f) { if (overgang) return; wacht = []; overgang = {t: 0, s, f, om: false}; toon(500, 0, .4, .06, 'sine', uit, 1100); }
+function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, zoek: beginZoek, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
+const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : w().zoek ? 'zoek' : 'vlucht', f);
+const opdracht = () => w().zoek ? (scene === 'zoek' ? 'Waar zit het vosje?' : 'Kiekeboe! Waar zijn de vosjes?') : w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
 const kleurKlaar = () => vrij === null ? naar('verf') : naar('kaart');
 
 function beginVlucht() {
@@ -430,7 +438,7 @@ function stapSpel(dt) {
   const nu = []; wacht = wacht.filter(q => (q[0] -= dt) > 0 || !nu.push(q[1])); nu.forEach(f => f());
   if (overgang) { overgang.t += dt / .5; if (!overgang.om && overgang.t >= 1) { overgang.om = true; start(overgang.s); if (overgang.f) overgang.f(); } if (overgang.t >= 2) overgang = null; }
   for (const p of deeltjes) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 1.6 * dt; p.vy += 130 * dt; p.r += dt * 4; } deeltjes = deeltjes.filter(p => p.t < p.d);
-  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt);
+  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt); if (scene === 'zoek') zoekStap(dt);
   if (scene === 'verf' && deel < 1 && !klaarVerf && !overgang && sT > .5) {
     const o = deel; deel = min(1, deel + dt * (vinger ? .42 : .1)); const n = floor(deel * 8); if (n > noot) { noot = n; bel(n + 2, 0, .15); }
     const b = boog(), a = PI + PI * deel, r = b.R - st.lv * b.b; if (Math.random() < .6) burst(b.cx + cos(a) * r, b.cy + sin(a) * r, [KLEUR[BANDEN[st.lv]].hex, '#fff'], 2, .5);
@@ -513,6 +521,53 @@ function hordeStuk(h, b) { // stuk snoepstok-hek op baan b
   for (const u0 of [.32, .82]) for (let i = 0; i < N; i++) { const a = i / N, c = (i + 1) / N, X1 = lerp(xa, xb, a), X2 = lerp(xa, xb, c), Y1 = y0 + L * a - hg * u0, Y2 = y0 + L * c - hg * u0; X.beginPath(); X.moveTo(X1, Y1 - 12); X.lineTo(X2, Y2 - 12); X.lineTo(X2, Y2 + 12); X.lineTo(X1, Y1 + 12); X.closePath(); X.fillStyle = (i + b) % 2 ? '#fff' : '#ff5f9f'; X.fill(); }
   S(X, `M${xb} ${y0 + L}V${y0 + L - hg}`, '#b9417d', 17); S(X, `M${xb - 2} ${y0 + L}V${y0 + L - hg}`, '#ff8fc4', 10); E(X, xb, y0 + L - hg - 7, 13, 13, '#ffd447');
 }
+
+/* ---------- kiekeboe, vosjes! (oranje): zoeken achter struiken en bomen ---------- */
+const VOS_TOT = 8;
+// [soort, x, y, grootte] met x en y als deel van het scherm; y is de grond
+const PLEK_L = [['boom', .1, .56, .86], ['struik', .3, .55, .9], ['stam', .51, .58, .92], ['boom', .71, .55, .86], ['struik', .91, .6, .95], ['bladeren', .37, .88, 1.12], ['pompoen', .6, .86, 1.12], ['struik', .84, .9, 1.2]];
+const PLEK_P = [['boom', .17, .43, .92], ['struik', .5, .42, .95], ['boom', .83, .45, .92], ['stam', .32, .565, 1.02], ['pompoen', .74, .585, 1.05], ['bladeren', .2, .72, 1.12], ['struik', .56, .735, 1.1], ['struik', .84, .87, 1.2]];
+const DIER = {egel: 'Een egel!', uil: 'Een uil! Oehoe!', konijn: 'Een konijntje!', blad: 'Oeps, alleen blaadjes!'};
+const zk = {plek: [], juich: 9, mis: 9};
+const plekPos = i => { const [soort, x, y, s] = (port ? PLEK_P : PLEK_L)[i], k = port ? min(1, H / 1050) : min(1, H / 640); return {soort, x: x * W, y: y * H, s: s * k}; };
+const verstopt = () => zk.plek.filter(p => p.wie === 'vos' && !p.pop).length;
+function beginZoek() {
+  gevonden = 0; klaarT = 0; hint = 0; zk.juich = zk.mis = 9; const d = ['egel', 'uil', 'konijn', 'blad', 'egel', 'uil', 'konijn', 'blad'];
+  zk.plek = d.map((wie, i) => ({wie, pop: 0, schud: 0, kant: i % 2 ? 1 : -1, oren: false, f: rnd(0, 6)})); for (let i = 0; i < 3; i++) verstop();
+}
+function verstop() { // nieuw vosje op een plek waar nu geen vosje zit; bij voorkeur niet waar er net een uitkwam
+  const vrije = zk.plek.map((p, i) => i).filter(i => zk.plek[i].wie !== 'vos' && !zk.plek[i].pop && T - (zk.plek[i].laatst || -99) > 4), i = pick(vrije.length ? vrije : [0]), p = zk.plek[i], q = plekPos(i);
+  p.wie = 'vos'; p.schud = 1; p.f = T; p.kant = q.x < 90 ? 1 : q.x > W - 90 ? -1 : pick([-1, 1]); p.oren = q.soort !== 'boom' && Math.random() < .45;
+}
+const gluur = p => { const t = T - p.f; return gevonden < 3 || hint > 0 ? .72 + sin(t * 2.4) * .28 : clamp(.62 + sin(t * 1.7) * .95, 0, 1); }; // later duiken ze af en toe helemaal weg
+function giechel() { [0, .08, .16, .26, .34].forEach((t, i) => toon([880, 1100, 940, 1240, 1050][i], t, .1, .09, 'triangle')); }
+function zoekStap(dt) {
+  zk.juich += dt; hint = max(0, hint - dt); if (idle > 6.5 && !klaarT) { idle = 0; hint = 4; zeg(opdracht()); zk.plek.forEach(p => { if (p.wie === 'vos' && !p.pop) p.schud = 1; }); toon(130, 0, .3, .07, 'sawtooth', uit, 90); }
+  for (const v of vlieg) v.t = min(1, v.t + dt * 1.5);
+  zk.plek.forEach((p, i) => {
+    p.schud = max(0, p.schud - dt * .9); if (p.wie === 'vos' && !p.pop && Math.random() < dt * .25) p.schud = max(p.schud, .5);
+    if (!p.pop) return; const o = p.pop; p.pop += dt;
+    if (p.wie === 'vos' && o < 1.15 && p.pop >= 1.15) { const q = uitPos(i, 1); vlieg.push({x: q.x, y: q.y, n: p.n, t: 0}); p.wie = pick(['egel', 'uil', 'konijn', 'blad']); p.pop = 0; p.laatst = T; if (!klaarT && verstopt() < min(3, VOS_TOT - gevonden)) verstop(); }
+    else if (p.pop > 1.7) { p.pop = 0; p.wie = pick(['egel', 'uil', 'konijn', 'blad']); }
+  });
+}
+function uitPos(i, e) { const q = plekPos(i), p = zk.plek[i], b = q.soort === 'boom'; return {x: q.x + (b ? p.kant * 82 * q.s * e : 0), y: q.y - (b ? 48 : 34 + 84 * e) * q.s}; }
+function zoekTik(p) {
+  if (klaarT) return; const k = zk.plek.map((v, i) => { const q = plekPos(i); return {i, v, q, d: hypot((q.x - p.x) * .85, q.y - (q.soort === 'boom' ? 62 : 48) * q.s - p.y)}; }).filter(o => o.d < 88 * o.q.s).sort((a, b) => a.d - b.d)[0];
+  if (!k) { burst(p.x, p.y, ['#ffe08a', '#ee7a4a', '#ffa53d'], 6, .5); return; } if (k.v.pop) return; k.v.pop = .01; k.v.schud = 1; idle = 0;
+  burst(k.q.x, k.q.y - 50 * k.q.s, ['#ffa53d', '#ee7a4a', '#ffe08a', '#c9643a'], k.v.wie === 'blad' ? 34 : 12, k.v.wie === 'blad' ? 1.2 : .8);
+  if (k.v.wie === 'vos') { hint = 0; const n = gevonden++; k.v.n = n; zk.juich = 0; giechel(); bel(min(12, n + 2), .1, .15);
+    if (gevonden === VOS_TOT) { klaarT = .01; zeg(`Kiekeboe! ${TEL[n]}! Je hebt alle vosjes gevonden!`); straks(1.2, fanfare); straks(4.2, kleurKlaar); } else zeg(`Kiekeboe! ${TEL[n]}!`); }
+  else { boing(); zeg(DIER[k.v.wie]); }
+}
+function staart(x, y, s, rot) { X.save(); X.translate(x, y); X.rotate(rot); X.scale(s, s); const d = 'M-9 0C-20 -22 -18 -50 2 -66C20 -48 20 -20 9 0Z'; S(X, d, '#fff', 9); P(X, d, KLEUR.oranje.hex); P(X, 'M-14 -42L-6 -36L2 -43L9 -36L15 -42C13 -52 8 -60 2 -66C-7 -59 -12 -51 -14 -42Z', '#fff6ec'); X.restore(); }
+const SCHUIL = { // voorwerpen met de grond op y = 0
+  struik(g, i) { const c = ['#8aa84a', '#6f9a55', '#a3a644'][i % 3], d = dark(c, .22); for (const [k, o] of [[d, 5], [c, 0]]) { E(g, -44, -30 + o, 34, 31, k); E(g, 44, -30 + o, 34, 31, k); E(g, 0, -46 + o, 46, 42, k); E(g, 0, -20 + o, 62, 24, k); } E(g, -16, -62, 21, 14, light(c, .22), -.3); E(g, -50, -42, 13, 10, light(c, .18), -.3); for (const q of [[-34, -22], [18, -34], [40, -18], [-6, -14], [30, -52], [-50, -14]]) { E(g, q[0], q[1], 5.4, 5.4, '#d63e4c'); E(g, q[0] - 1.6, q[1] - 1.8, 1.6, 1.6, '#ffd0d0'); } },
+  boom(g, i) { P(g, 'M-46 2C-28 -8 -32 -60 -30 -150H30C32 -60 28 -8 46 2Z', '#a06a48'); P(g, 'M8 -150H30C32 -60 28 -8 46 2H14C20 -40 14 -100 8 -150Z', '#87553a'); S(g, 'M-16 -30q4 -24 0 -46M-4 -96q4 -14 0 -26', '#87553a', 4); const c = ['#e2683c', '#d9503f', '#ef8f34'][i % 3], d = dark(c, .2); for (const [k, o] of [[d, 7], [c, 0]]) { E(g, -52, -168 + o, 48, 42, k); E(g, 52, -168 + o, 48, 42, k); E(g, 0, -196 + o, 60, 50, k); } E(g, -20, -214, 28, 18, light(c, .25), -.3); E(g, -62, -180, 18, 13, light(c, .2), -.3); },
+  stam(g) { g.beginPath(); g.roundRect(-82, -62, 164, 62, 31); g.fillStyle = '#87553a'; g.fill(); g.beginPath(); g.roundRect(-82, -64, 160, 52, 26); g.fillStyle = '#a8714d'; g.fill(); S(g, 'M-60 -44h52M-30 -26h66M12 -48h26', '#87553a', 4); E(g, 66, -33, 21, 31, '#f0cf9e'); for (const q of [[14, 21], [7.5, 11]]) { g.beginPath(); g.ellipse(66, -33, q[0], q[1], 0, 0, TAU); g.strokeStyle = '#c99762'; g.lineWidth = 3; g.stroke(); } E(g, -46, -62, 26, 10, '#8aa84a'); E(g, -22, -61, 16, 8, '#9cba5b'); },
+  pompoen(g) { E(g, 0, -40, 72, 44, '#c9481f'); for (const [x, b, k] of [[-44, 26, '#dd5a26'], [44, 26, '#d0501f'], [-23, 27, '#e8692d'], [23, 27, '#df5f28'], [0, 25, '#f27a38']]) E(g, x, -42, b, 42, k); E(g, -28, -62, 7, 12, 'rgba(255,255,255,.35)', .3); P(g, 'M-8 -80C-6 -92 -12 -100 -4 -106L10 -102C4 -96 8 -90 9 -80Z', '#5f8a3e'); S(g, 'M8 -90C26 -104 40 -92 34 -82C30 -76 24 -82 28 -87', '#7aa84e', 4); },
+  bladeren(g) { P(g, 'M-86 0C-70 -40 -34 -74 0 -76C36 -74 70 -40 86 0Z', '#c9643a'); const q = seeded(77); for (let i = 0; i < 46; i++) { const x = (q() * 2 - 1) * 76, h = 72 * (1 - Math.pow(abs(x) / 88, 1.7)); E(g, x, -q() * h - 2, 12, 7, ['#ffc24d', '#ee7a4a', '#ffa53d', '#b9552f', '#ffe08a'][i % 5], q() * 3); } }
+};
 
 /* ---------- de route: haltes 0-6 zijn de spelletjes, 7 is het kasteel ---------- */
 const ROUTE_L = [[.1, .84], [.27, .72], [.44, .86], [.62, .74], [.81, .85], [.9, .57], [.7, .47], [.47, .45]], ROUTE_P = [[.2, .92], [.58, .885], [.82, .775], [.46, .715], [.17, .615], [.5, .53], [.82, .44], [.44, .345]];
@@ -706,6 +761,24 @@ const SCENE = {
       d.forEach((v, i) => E(X, (veel ? 42 : 38) + v[0] * 22, v[1] * 22, 9, 9, i < 5 ? KLEUR.groen.hex : KLEUR.oranje.hex)); X.restore(); }
     knoppen.push({id: 'herhaal', x: W / 2, y: 110 + veilig.t, r: 62, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
+  zoek() {
+    decor('oranje'); const us = port ? .72 : min(.68, H / 860), ux = port ? W * .27 : W * .14, uy = (port ? H * .955 : H * .93) - 88 * us, blij = zk.juich < 1.6 || klaarT;
+    const lagen = zk.plek.map((p, i) => ({y: plekPos(i).y, f() {
+      const q = plekPos(i), boom = q.soort === 'boom', sch = p.schud ? sin(T * 24) * .055 * p.schud : 0, uit = p.pop ? (p.wie === 'vos' ? ease(min(1, p.pop * 4)) : ease(clamp(min(p.pop * 4, (1.7 - p.pop) * 4), 0, 1))) : 0;
+      E(X, q.x, q.y, (boom ? 66 : 88) * q.s, 12 * q.s, 'rgba(110,50,20,.2)');
+      if (p.wie === 'vos' && !p.pop) { const g = gluur(p), w = sin((T - p.f) * 6) * .13; if (hint > 0) { const z = (T * 1.2) % 1; X.beginPath(); X.arc(q.x, q.y - 50 * q.s, (70 + z * 34) * q.s, 0, TAU); X.strokeStyle = `rgba(255,255,255,${1 - z})`; X.lineWidth = 9; X.stroke(); }
+        if (p.oren) toonDing(X, 'fox', KLEUR.oranje.hex, q.x + p.kant * 14 * q.s, q.y - ({struik: 62, stam: 50, pompoen: 58, bladeren: 48}[q.soort] + g * 32) * q.s, .86 * q.s, w * .5);
+        else staart(q.x + p.kant * (boom ? 14 : 48) * q.s, q.y - (boom ? 22 : 26) * q.s, q.s * .98, p.kant * ((boom ? .3 : .1) + g * (boom ? .95 : .85)) + w); }
+      if (uit > 0 && p.wie !== 'blad') { const v = uitPos(i, uit), vos = p.wie === 'vos'; toonDing(X, vos ? 'vosje' : p.wie, vos ? KLEUR.oranje.hex : '#ffffff', v.x, v.y - abs(sin(T * 9)) * (vos ? 10 : 3), 1.16 * q.s * (vos ? 1 : .92), sin(T * 9) * .07); }
+      zet(g => SCHUIL[q.soort](g, i), q.x, q.y, q.s, sch); }}));
+    lagen.push({y: uy + 88 * us, f() { E(X, ux, uy + 90 * us, 100 * us, 12 * us, 'rgba(110,50,20,.2)'); zet(g => unicorn(g, T, {draf: blij ? .5 : .1}), ux - 14 * us, uy - (blij ? abs(sin(T * 7)) * 26 : 0), us); }});
+    lagen.sort((a, b) => a.y - b.y).forEach(l => l.f());
+    for (let i = 0; i < 16; i++) { const y = (T * (26 + i % 5 * 7) + i * 131) % (H + 40) - 20, x = (i * 173 + sin(T * 1.2 + i) * 34 + W) % W; E(X, x, y, 7.5, 4.4, ['#ffc24d', '#ee7a4a', '#ffa53d', '#d9653a'][i % 4], T * 1.4 + i); }
+    if (!klaarT && ((sT > 2.5 && sT < 9 && !gevonden) || hint > 0)) { const i = zk.plek.findIndex(p => p.wie === 'vos' && !p.pop); if (i >= 0) { const q = plekPos(i); hand(q.x + 8, q.y - 34 * q.s + abs(sin(T * 4)) * 14); } }
+    const af = 47, pw = VOS_TOT * af + 16; X.beginPath(); X.roundRect(W / 2 - pw / 2, 16 + veilig.t, pw, 62, 31); X.fillStyle = 'rgba(255,255,255,.9)'; X.fill();
+    for (let i = 0; i < VOS_TOT; i++) { const x = W / 2 + (i - (VOS_TOT - 1) / 2) * af, y = 47 + veilig.t, v = vlieg.find(q => q.n === i); if (!v || v.t < 1) { X.globalAlpha = .26; toonDing(X, 'fox', KLEUR.oranje.hex, x, y, .5); X.globalAlpha = 1; } if (v) { const e = ease(v.t); toonDing(X, 'fox', KLEUR.oranje.hex, lerp(v.x, x, e), lerp(v.y, y, e) - sin(e * PI) * 50, lerp(1.05, .52, e) + (klaarT ? sin(T * 9 + i) * .05 : 0), (1 - e) * TAU); } }
+    knoppen.push({id: 'herhaal', x: W / 2, y: 47 + veilig.t, r: 40, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
+  },
   kleed() {
     decor('roze'); const p = port, s = p ? min(1.45, H / 640) : min(1.5, H / 390, W / 700);
     const fx = p ? W * .52 : W * .265, fy = p ? H * .4 : H * .66; E(X, fx, fy + 78 * s, 120 * s, 14 * s, 'rgba(90,60,130,.18)'); zet(g => unicorn(g, T, {draf: .1}), fx - 14 * s, fy + sin(T * 2) * 3, s);
@@ -780,6 +853,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); wek(); if (overgan
   if (k) { druk = {id: k.id, p: e.pointerId, t: performance.now()}; return; } actief = e.pointerId; vinger = p; idle = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
   if (scene === 'vlucht') { for (const it of items) it.vast = false; const it = items.filter(i => !i.weg && hypot(i.x - p.x, i.y - p.y) < 68).sort((a, b) => hypot(a.x - p.x, a.y - p.y) - hypot(b.x - p.x, b.y - p.y))[0]; u.doel = it || null; if (it) it.vast = true; }
   else if (scene === 'race') raceTik(p, false);
+  else if (scene === 'zoek') zoekTik(p);
   else if (scene === 'letters') { le.p = p; letterRaak(p); burst(p.x, p.y, ['#fff', '#ffe783'], 4, .4); }
   else if (scene === 'feest') vuurwerk(p.x, p.y, .14); else burst(p.x, p.y, ['#fff', '#ffe783', '#ff8fc4'], 6, .6); });
 cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); });
