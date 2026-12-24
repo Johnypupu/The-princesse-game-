@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Malou en de regenboog</title>
-<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn through seven colour worlds to repaint a rainbow: catching strawberries, foxes, stars and more, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. A game for learning colours and the numbers one to five.">
+<meta name="claude:search" content="A gentle picture-book game for small children, in Dutch. A princess with round glasses rides a unicorn through seven colour worlds to repaint a rainbow: catching strawberries, foxes, stars and more, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. A game for learning colours and the numbers one to ten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,7 +25,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
 /* ---------- instellingen: hier kan je makkelijk iets aanpassen ---------- */
 const NAAM = 'Malou';
 const PER_KLEUR = 5;                       // hoeveel te vangen per kleur
-const TEL = ['één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht'];
+const TEL = ['één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
+const RACE_TOT = 10;                      // tot welk cijfer de regenboograce telt
 const KLEUR = {
   rood:   {hex: '#f0384a', adj: 'rode'},
   oranje: {hex: '#ff8a1f', adj: 'oranje'},
@@ -444,7 +445,8 @@ const RX = () => port ? W * .27 : W * .25, SPRONG = 1;
 const scheef = b => (1 - b) * 72; // de horde ligt schuin over de drie banen
 function beginRace() { gevonden = 0; klaarT = 0; Object.assign(race, {n: 1, baan: 1, y: voet(1), fase: 'pauze', rij: [], horde: null, spring: 0, val: 0, weg: 0, tijd: 7, gekozen: false, fout: 0, traag: false, eerste: true}); straks(2, golf); }
 function golf() { // nieuwe rij kikkers, precies één met het juiste cijfer
-  const ander = [1, 2, 3, 4, 5].filter(i => i !== race.n).sort(() => Math.random() - .5), n = race.n === 1 ? 2 : BANEN, banen = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
+  // tot 5 enkel kleine cijfers als afleider; 6 en 9 nooit samen, die lijken te veel op elkaar
+  const ander = Array.from({length: race.n <= 5 ? 5 : RACE_TOT}, (_, i) => i + 1).filter(i => i !== race.n && !(race.n === 6 && i === 9) && !(race.n === 9 && i === 6) && !(race.n !== 6 && race.n !== 9 && i === 9)).sort(() => Math.random() - .5), n = race.n === 1 ? 2 : BANEN, banen = [0, 1, 2].sort(() => Math.random() - .5).slice(0, n);
   race.rij = banen.map((b, i) => ({b, n: i ? ander[i - 1] : race.n, goed: !i, x: W + 70 + i * 44, f: rnd(0, 3), weg: 0})); race.fase = 'kikkers'; race.gekozen = false;
 }
 function raceStap(dt) {
@@ -471,10 +473,11 @@ function raceStap(dt) {
   }
 }
 function raceVang(k) {
-  const R = race; gevonden++; idle = 0; R.rij = R.rij.filter(q => q !== k); R.fase = 'pauze'; R.fout = 0; hint = 0; R.tijd = max(5, R.tijd - .5); burst(k.x, voet(k.b) - 40, [KLEUR.groen.hex, '#fff', '#ffe783'], 20); bel(R.n * 2 - 2, 0, .2); bel(R.n * 2, .09, .15);
+  const R = race; gevonden++; idle = 0; R.rij = R.rij.filter(q => q !== k); R.fase = 'pauze'; R.fout = 0; hint = 0; R.tijd = max(5, R.tijd - .5); burst(k.x, voet(k.b) - 40, [KLEUR.groen.hex, '#fff', '#ffe783'], 20); bel(R.n, 0, .2); bel(R.n + 2, .09, .15);
   R.uit = R.rij.map(q => ({...q, weg: .01})); R.rij = []; R.stapel = T;
-  if (R.n === PER_KLEUR) { klaarT = .01; zeg(`${TEL[R.n - 1]}! Goed zo, ${NAAM}!`); springOp(); straks(.5, fanfare); straks(3, kleurKlaar); return; }
+  if (R.n === RACE_TOT) { klaarT = .01; zeg(`${TEL[R.n - 1]}! Goed zo, ${NAAM}!`); springOp(); straks(.5, fanfare); straks(3, kleurKlaar); return; }
   zeg(TEL[R.n - 1] + '!'); R.n++;
+  if (R.n % 2 === 0) { straks(1.1, () => { zeg(opdracht()); golf(); }); return; } // om de twee kikkers een hek
   straks(1.1, () => { R.horde = {x: W + 170, wacht: 0, om: 0, over: false, snel: 0}; R.fase = 'horde'; zeg(R.eerste ? 'Een horde! Tik om te springen!' : 'Spring!'); R.eerste = false; });
 }
 function springOp() { if (race.spring || race.val > .3) return; race.spring = .001; toon(260, 0, .4, .12, 'sine', uit, 720); }
@@ -486,7 +489,7 @@ function raceTik(p, sleep) {
   if (!k && p.y < baanTop() - 60) return; const b = k ? k.b : clamp(floor((p.y - baanTop()) / baanH()), 0, BANEN - 1);
   if (b !== R.baan) { R.baan = b; toon(420 + (2 - b) * 90, 0, .2, .1, 'sine', uit, 640 + (2 - b) * 90); } if (R.fase === 'kikkers') R.gekozen = true;
 }
-function cijfer(n, x, y, px, kl = '#2b6b3c') { X.font = `800 ${px}px "Baloo 2","Chalkboard SE","Comic Sans MS",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = kl; X.fillText(n, x, y + px * .33); }
+function cijfer(n, x, y, px, kl = '#2b6b3c') { X.font = `800 ${px}px "Baloo 2","Chalkboard SE","Comic Sans MS",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = kl; if (n > 9) { X.font = X.font.replace(`${px}px`, `${px * .78}px`); y -= px * .06; } X.fillText(n, x, y + px * .33); }
 function telkikker(n, x, y, s, plat = 0) { X.save(); X.translate(x, y); X.scale(s * (1 + plat), s * (1 - plat)); toonDing(X, 'telkikker', KLEUR.groen.hex, 0, 0); cijfer(n, 0, 14, 38); X.restore(); }
 function hordeStuk(h, b) { // stuk snoepstok-hek op baan b
   const L = baanH(), y0 = baanTop() + b * L, q = min(1, h.om * 3), hg = 62 * (1 - q * .85), xa = h.x + scheef(b - .5), xb = h.x + scheef(b + .5), N = 4;
@@ -542,17 +545,19 @@ const SCENE = {
         if (k.goed && hint > 0 && teKiezen) { const q = (T * 1.2) % 1; X.beginPath(); X.arc(x, y, 58 + q * 22, 0, TAU); X.strokeStyle = `rgba(255,255,255,${1 - q})`; X.lineWidth = 9; X.stroke(); } telkikker(k.n, x, y, 1.18 * clamp(L / 100, .85, 1.12), k.weg ? 0 : h < 5 ? .07 : -.02); };
       R.rij.concat(R.uit || []).filter(k => k.b === b).forEach(kik);
       const eenhoorn = () => { E(X, x0, R.y + 2, 70 - hoog * .15, 9, 'rgba(60,40,100,.22)'); zet(g => { unicorn(g, T * 1.25, {draf: R.spring ? .5 : 1});
-          for (let i = 0; i < gevonden; i++) { const pop = i === gevonden - 1 ? min(1, (T - R.stapel) * 3) : 1; g.save(); g.translate(-64 + sin(T * 5 + i * .6) * (1 + i * 1.6) - i * 3, -52 - i * 34); g.scale(pop, pop); telkikker(i + 1, 0, 0, .62); g.restore(); } },
+          for (let i = 0; i < gevonden; i++) { const pop = i === gevonden - 1 ? min(1, (T - R.stapel) * 3) : 1; g.save(); const h = i % 5, k = floor(i / 5); g.translate(-64 - k * 42 + sin(T * 5 + h * .6) * (1 + h * 1.4) - h * 3, -52 + k * 12 - h * 34); g.scale(pop, pop); telkikker(i + 1, 0, 0, .62); g.restore(); } },
         x0, R.y - 88 * s - hoog, s, R.val ? sin(R.val * 22) * .1 * R.val + .1 * R.val : R.spring ? (R.spring - .5) * .5 : 0); };
       const h = R.horde, voorHorde = h && h.x + scheef(b) < x0; // een hek links van haar staat achter haar
       if (h && voorHorde) hordeStuk(h, b); if (ub === b) eenhoorn(); if (h && !voorHorde) hordeStuk(h, b);
     }
     if (R.fase === 'horde' && !R.spring && !R.horde.om && !R.horde.over && R.horde.x - x0 < 330) hand(x0 + 14, R.y - 60 + abs(sin(T * 5)) * 16);
     else if (teKiezen && R.traag && R.n === 1) { const k = R.rij.find(k => k.goed); hand(k.x + 14, voet(k.b) - 10 + abs(sin(T * 5)) * 12); }
-    X.beginPath(); X.roundRect(W / 2 - 163, 14 + veilig.t, 326, 68, 34); X.fillStyle = 'rgba(255,255,255,.88)'; X.fill();
-    for (let i = 0; i < PER_KLEUR; i++) { const p = slotPos(i); if (i < gevonden) telkikker(i + 1, p.x, p.y + 1, .62); else { E(X, p.x, p.y, 23, 23, i === gevonden ? '#c8efcf' : '#efeaf7'); cijfer(i + 1, p.x, p.y, 32, i === gevonden ? '#2b6b3c' : '#b9aed0'); } }
-    if (!klaarT) { const y = 92 + veilig.t, q = 1 + sin(T * 3.5) * .02; X.save(); X.translate(W / 2, y + 44); X.scale(q, q); X.beginPath(); X.roundRect(-88, -42, 176, 84, 26); X.fillStyle = '#fff'; X.fill(); X.lineWidth = 5; X.strokeStyle = KLEUR.groen.hex; X.stroke(); cijfer(R.n, -42, 0, 74);
-      const d = {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]}[R.n]; for (const v of d) E(X, 38 + v[0] * 22, v[1] * 22, 9, 9, KLEUR.groen.hex); X.restore(); }
+    const af = port ? 43 : 50, pw = RACE_TOT * af + 14; X.beginPath(); X.roundRect(W / 2 - pw / 2, 18 + veilig.t, pw, 60, 30); X.fillStyle = 'rgba(255,255,255,.88)'; X.fill();
+    for (let i = 0; i < RACE_TOT; i++) { const x = W / 2 + (i - (RACE_TOT - 1) / 2) * af, y = 48 + veilig.t; if (i < gevonden) telkikker(i + 1, x, y + 1, .46); else { E(X, x, y, 18, 18, i === gevonden ? '#c8efcf' : '#efeaf7'); cijfer(i + 1, x, y, 26, i === gevonden ? '#2b6b3c' : '#b9aed0'); } }
+    if (!klaarT) { const y = 92 + veilig.t, q = 1 + sin(T * 3.5) * .02, veel = R.n > 5, b = veel ? 270 : 176; X.save(); X.translate(W / 2, y + 44); X.scale(q, q); X.beginPath(); X.roundRect(-b / 2, -42, b, 84, 26); X.fillStyle = '#fff'; X.fill(); X.lineWidth = 5; X.strokeStyle = KLEUR.groen.hex; X.stroke(); cijfer(R.n, veel ? -82 : -42, 0, 74);
+      // tot 5 zoals op een dobbelsteen, daarna een rij van 5 plus de rest
+      const d = veel ? Array.from({length: R.n}, (_, i) => [(i % 5) * 1.25 - 2.05, i < 5 ? -.65 : .65]) : [[[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]][R.n - 1];
+      d.forEach((v, i) => E(X, (veel ? 42 : 38) + v[0] * 22, v[1] * 22, 9, 9, i < 5 ? KLEUR.groen.hex : KLEUR.oranje.hex)); X.restore(); }
     knoppen.push({id: 'herhaal', x: W / 2, y: 110 + veilig.t, r: 62, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
   kleed() {
