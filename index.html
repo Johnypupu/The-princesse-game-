@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Malou en de regenboog</title>
-<meta name="claude:search" content="A gentle picture-book game for small children in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop: catching strawberries, finding hidden foxes, feeding fish by shape, painting a butterfly, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, shapes, letters and numbers to ten.">
+<meta name="claude:search" content="A gentle picture-book game for small children in Dutch. A princess with round glasses rides a unicorn along a winding map of seven mini games to repaint a rainbow, unlocking each stop: catching red flamingos, finding hidden foxes, feeding fish by shape, painting a butterfly, decorating a cake, tracing the letters of the name Malou from star to star, and running a three-lane rainbow race with numbered frogs and hurdles. One-finger play, spoken prompts, no losing. For learning colours, shapes, letters and numbers to ten.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,6 +24,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-selec
 'use strict';
 /* ---------- instellingen: hier kan je makkelijk iets aanpassen ---------- */
 const NAAM = 'Malou';
+const LEEFTIJD = 4;                        // aantal kaarsjes op de taart
 const PER_KLEUR = 5;                       // hoeveel te vangen per kleur
 const TEL = ['één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
 const RACE_TOT = 10;                      // tot welk cijfer de regenboograce telt
@@ -39,13 +40,13 @@ const KLEUR = {
 const BANDEN = Object.keys(KLEUR);
 // "anders" = de foute kleuren in dat wereldje, bewust ver van de juiste kleur
 const WERELD = [
-  {kleur: 'rood',   ding: 'aardbeien', soort: 'berry',  stijl: 'val',    anders: ['geel', 'blauw', 'groen']},
+  {kleur: 'rood',   ding: 'flamingo\'s', soort: 'flamingo', stijl: 'glij', decor: 'roze', anders: ['geel', 'blauw', 'groen']},
   {kleur: 'oranje', ding: 'vosjes',    soort: 'fox',    stijl: 'stijg',  zoek: true,  anders: ['blauw', 'paars', 'groen']},
   {kleur: 'geel',   ding: 'sterren',   soort: 'star',   stijl: 'zweef',  letters: true,  anders: ['blauw', 'rood', 'paars']},
   {kleur: 'groen',  ding: 'kikkers',   soort: 'frog',   stijl: 'hop', race: true,    anders: ['rood', 'geel', 'paars']},
   {kleur: 'blauw',  ding: 'visjes',    soort: 'fish',   stijl: 'zwem',   voer: true, anders: ['geel', 'rood', 'oranje']},
   {kleur: 'paars',  ding: 'vlinders',  soort: 'fly',    stijl: 'fladder', versier: true, anders: ['geel', 'groen', 'oranje']},
-  {kleur: 'roze',   ding: 'zwaantjes', soort: 'swan',   stijl: 'glij',   anders: ['geel', 'blauw', 'groen']}
+  {kleur: 'roze',   ding: 'prinsessentaart', soort: 'taart', stijl: 'glij', taart: true, anders: ['geel', 'blauw', 'groen']}
 ];
 const JURK  = ['#ffa9d2', '#8cc8f7', '#b98bea', '#ffd447', '#7ed39a', 'regenboog'];
 const MANEN = ['regenboog', '#ff8cc4', '#a673e6', '#55b7f2', '#ffc93d', '#5fcf9b'];
@@ -61,7 +62,7 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round(lerp(v, q[i], t)).toString(16).padStart(2, '0')).join(''); };
 const dark = (h, t = .28) => mix(h, '#3a1060', t), light = (h, t = .45) => mix(h, '#ffffff', t);
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-function E(g, x, y, rx, ry, f, rot = 0) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); if (f) { g.fillStyle = f; g.fill(); } }
+function E(g, x, y, rx, ry, f, rot = 0) { g.beginPath(); g.ellipse(x, y, max(0, rx), max(0, ry), rot, 0, TAU); if (f) { g.fillStyle = f; g.fill(); } }
 function P(g, d, f) { g.fillStyle = f; g.fill(new Path2D(d)); }
 function S(g, d, s, w) { g.strokeStyle = s; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); }
 function grad(g, x0, y0, x1, y1, ...c) { const r = g.createLinearGradient(x0, y0, x1, y1); c.forEach((k, i) => r.addColorStop(i / (c.length - 1), k)); return r; }
@@ -197,10 +198,28 @@ const DING = {
       E(g, 25, -17, 7, 6, light(c, .7), -.6); E(g, 17, 20, 4.5, 5, light(c, .5)); S(g, 'M2 -20Q6 -34 13 -36', '#4a2a5c', 2.4); E(g, 14, -36, 3, 3, '#4a2a5c'); g.restore(); }
     E(g, 0, 4, 5, 20, '#5b3570'); E(g, 0, -17, 8.5, 8, '#5b3570'); E(g, -3, -18, 2, 2.6, '#fff'); E(g, 3, -18, 2, 2.6, '#fff'); S(g, 'M-3 -13Q0 -11 3 -13', '#fff', 1.4);
   },
-  swan(g, c) { g.save(); g.scale(1.12, 1.12); g.translate(0, 6); zwaan(g, c); g.restore(); }
+  flamingo(g, c) {
+    const d = dark(c, .16); S(g, 'M-4 18V46M-4 46H5', d, 4.5); S(g, 'M3 18L15 29L2 35', d, 4.5);
+    P(g, 'M-38 0C-32 -10 -14 -16 4 -12C22 -8 24 14 6 20C-12 26 -28 16 -38 0Z', c); P(g, 'M-34 0C-22 -8 -4 -8 6 2C-2 14 -20 14 -34 0Z', d); S(g, 'M-24 2Q-12 8 0 3', light(c, .4), 3);
+    S(g, 'M14 6C38 0 0 -18 14 -36', c, 9); E(g, 19, -38, 10.5, 9.5, c); P(g, 'M26 -44C38 -42 43 -34 37 -24C34 -30 30 -32 24 -32Z', '#ffe9d6'); P(g, 'M39 -37C42 -33 41 -28 37 -24C35 -28 34 -31 33 -32Z', '#33204a'); E(g, 20, -40, 2.7, 3.2, '#33204a'); E(g, 21, -41.4, 1, 1.1, '#fff'); E(g, 14, -34, 3, 2.2, light(c, .5));
+  },
+  taart(g) { g.save(); g.translate(0, 42); g.scale(.27, .27); taartVorm(g, 0); for (const q of [-1, 0, 1]) { kaars(g, q * 58, -205, BANDEN[(q + 1) * 2], 1); } g.restore(); },
+  // versiering voor de prinsessentaart
+  toef(g) { P(g, 'M-34 22C-40 6 -26 -2 -22 -4C-24 -18 -10 -22 -6 -24C-4 -34 2 -38 6 -38C6 -30 14 -28 14 -20C26 -16 24 -6 22 -2C36 2 40 14 34 22C20 32 -20 32 -34 22Z', '#ffe3ef'); S(g, 'M-26 6Q2 16 26 4M-15 -12Q2 -4 15 -13', '#f59cc4', 5.5); },
+  hartje(g, c) { P(g, 'M0 32C-52 -4 -28 -40 0 -16C28 -40 52 -4 0 32Z', c); E(g, -17, -12, 6, 8, 'rgba(255,255,255,.6)', .5); },
+  bloemetje(g, c) { for (let i = 0; i < 5; i++) E(g, cos(i * TAU / 5 - PI / 2) * 19, sin(i * TAU / 5 - PI / 2) * 19, 15, 15, c); E(g, 0, 0, 11, 11, '#fff3b0'); },
+  snoepje(g, c) { E(g, 0, 0, 27, 27, c); E(g, 0, 0, 27, 27, 'rgba(255,255,255,.18)'); S(g, 'M-24 -8Q0 -22 24 -8M-26 7Q0 -8 26 7', 'rgba(255,255,255,.75)', 6); E(g, -10, -14, 5, 3.6, '#fff', -.5); }
 };
 // sprites met een witte stickerrand, zodat elke kleur op elke achtergrond opvalt
 const cache = {};
+/* taart: onderkant midden op 0,0; twee lagen, bovenkant op -205 */
+const SMAAK = [['roze', '#ff9ccb', '#ffffff', 'Aardbeientaart!'], ['choco', '#9a5f42', '#ffc4dd', 'Chocoladetaart!'], ['vanille', '#ffe08c', '#ffffff', 'Vanilletaart!'], ['regenboog', '#ffffff', '#ffffff', 'Regenboogtaart!']];
+function laag(g, x, y, b, h, sm) { const [soort, c, room] = SMAAK[sm]; g.save(); g.beginPath(); g.roundRect(x, y, b, h, [18, 18, 10, 10]); g.clip();
+  if (soort === 'regenboog') BANDEN.forEach((k, i) => { g.fillStyle = light(KLEUR[k].hex, .22); g.fillRect(x, i ? y + 16 + (h - 16) * i / 7 : y, b, h); }); else { g.fillStyle = c; g.fillRect(x, y, b, h); g.fillStyle = dark(c, .1); g.fillRect(x, y + h - 14, b, 14); }
+  g.fillStyle = 'rgba(80,20,60,.08)'; g.fillRect(x + b * .84, y, b, h); g.restore();
+  const n = Math.round(b / 40), w = b / n; g.beginPath(); g.moveTo(x - 5, y + 14); g.quadraticCurveTo(x - 5, y - 9, x + 18, y - 9); g.lineTo(x + b - 18, y - 9); g.quadraticCurveTo(x + b + 5, y - 9, x + b + 5, y + 14); for (let i = n; i > 0; i--) { const e = [30, 20, 36, 24][i % 4]; g.bezierCurveTo(x + i * w, y + e, x + (i - 1) * w, y + e, x + (i - 1) * w - (i === 1 ? 5 : 0), y + 12); } g.closePath(); g.fillStyle = room; g.fill(); }
+function taartVorm(g, sm) { E(g, 0, 8, 196, 20, '#c9b4ec'); E(g, 0, 2, 196, 19, '#f1e8ff'); laag(g, -160, -108, 320, 110, sm); laag(g, -112, -205, 224, 98, sm); }
+function kaars(g, x, y, k, vlam) { g.save(); g.translate(x, y); g.beginPath(); g.roundRect(-9, -52, 18, 58, 6); g.fillStyle = KLEUR[k].hex; g.fill(); S(g, 'M-6 -12L6 -20M-6 -30L6 -38', 'rgba(255,255,255,.8)', 5); S(g, 'M0 -52V-60', '#5b3530', 3); if (vlam > 0) { g.translate(0, -58); g.scale(vlam, vlam); E(g, 0, -14, 26, 28, 'rgba(255,214,90,.3)'); P(g, 'M0 -38C14 -18 13 0 0 2C-13 0 -14 -18 0 -38Z', '#ff9a2e'); P(g, 'M0 -24C8 -12 7 -1 0 0C-7 -1 -8 -12 0 -24Z', '#fff0a0'); } g.restore(); }
 function sprite(soort, hex) {
   const k = soort + hex; if (cache[k]) return cache[k];
   const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 256; return c; };
@@ -374,6 +393,12 @@ const DECOR = {
     lucht(g, '#9fdcf5', '#d3f3ee', '#fdf6d8'); for (let i = 0; i < 6; i++) wolk(g, r() * W, H * (.06 + r() * .26), .5 + r() * .5);
     const y = baanTop(); heuvel(g, y - 60, 16, 1.2, '#bfe6b8'); kasteel(g, W * .8, y - 40, .5); heuvel(g, y - 26, 8, 3, '#9ad79a');
   },
+  taart(g, r) {
+    const y = tafelY(); g.fillStyle = grad(g, 0, 0, 0, y, '#ffe0ef', '#fff0e2'); g.fillRect(-5, -5, W + 10, H + 10); for (let x = 0; x < W; x += 96) { g.fillStyle = 'rgba(255,160,205,.16)'; g.fillRect(x, 0, 48, y); }
+    const rij = (yy, d, n) => { S(g, `M-10 ${yy}Q${W / 2} ${yy + d * 2} ${W + 10} ${yy}`, '#d9a6c8', 4); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = -10 + (W + 20) * t, q = yy + d * 4 * t * (1 - t); P(g, `M${x - 21} ${q}h42l-21 40Z`, light(KLEUR[BANDEN[i % 7]].hex, .15)); } }; rij(port ? 96 : 84, 26, floor(W / 66));
+    for (let i = 0; i < 6; i++) { const x = (i < 3 ? .04 + i * .055 : .85 + (i - 3) * .055) * W, q = y * (.46 + r() * .16), c = light(KLEUR[BANDEN[(i * 3) % 7]].hex, .12); S(g, `M${x} ${q + 40}Q${x + 12} ${q + 90} ${x} ${y}`, 'rgba(140,90,150,.4)', 2.5); P(g, `M${x - 6} ${q + 48}h12l-6 -10Z`, c); E(g, x, q, 32, 40, c); E(g, x - 11, q - 14, 7, 11, 'rgba(255,255,255,.5)', .4); }
+    g.fillStyle = '#fff'; g.fillRect(-5, y - 14, W + 10, H); g.fillStyle = '#f3e6ff'; g.fillRect(-5, y + 34, W + 10, H); for (let x = 0; x < W + 40; x += 44) E(g, x, y + 34, 22, 17, '#fff'); for (let i = 0; i < W * H / 9000; i++) E(g, r() * W, lerp(y + 72, H, r()), 7, 7, pick2(r, ['#ffd3e6', '#d8c8f7', '#cdeaf7', '#fff0b8']));
+  },
   roze(g, r) {
     lucht(g, '#ffb7da', '#ffd9e8', '#fff0e4'); for (let i = 0; i < 8; i++) wolk(g, r() * W, H * (.08 + r() * .36), .7 + r() * .7, pick2(r, ['#fff', '#ffe6f2']), 'rgba(255,120,180,.22)'); heuvel(g, H * .6, 16, 2, '#cfc0ee'); kasteel(g, W * .74, H * .64, .62); heuvel(g, H * .635, 7, 1, '#a9dcae');
     g.fillStyle = grad(g, 0, H * .68, 0, H, '#c3e8f8', '#9ac6f0'); g.fillRect(-5, H * .7, W + 10, H); for (let i = 0; i < 24; i++) S(g, `M${r() * W} ${H * (.74 + r() * .22)}h${20 + r() * 50}`, 'rgba(255,255,255,.55)', 3); heuvel(g, H * .94, 6, 4, '#8fd094'); for (let i = 0; i < W / 40; i++) bloem(g, r() * W, H * (.94 + r() * .03), .8 + r() * .4, pick2(r, ['#ff8fc4', '#fff']));
@@ -394,9 +419,9 @@ let vinger = null, vlieg = []; const u = {x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0
 const US = .62, spelTop = () => 104 + veilig.t;
 const straks = (s, f) => wacht.push([s, f]);
 function naar(s, f) { if (overgang) return; wacht = []; overgang = {t: 0, s, f, om: false}; toon(500, 0, .4, .06, 'sine', uit, 1100); }
-function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, zoek: beginZoek, vlinder: beginVlinder, voeren: beginVoeren, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
-const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : w().zoek ? 'zoek' : w().versier ? 'vlinder' : w().voer ? 'voeren' : 'vlucht', f);
-const opdracht = () => w().voer ? 'De visjes hebben honger! Geef elk visje het juiste koekje.' : w().versier ? 'Maak je eigen vlinder! Kies een kleur en teken met je vinger.' : w().zoek ? (scene === 'zoek' ? 'Waar zit het vosje?' : 'Kiekeboe! Waar zijn de vosjes?') : w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
+function start(s) { scene = s; sT = 0; klaarVerf = false; hint = 0; idle = 0; wacht = []; items = []; vlieg = []; deeltjes = []; u.doel = null; vinger = null; if (s === 'start' || s === 'kaart' || s === 'kleed') vrij = null; ({start() {}, kaart: beginKaart, kleed() {}, race: beginRace, letters: beginLetters, zoek: beginZoek, vlinder: beginVlinder, voeren: beginVoeren, taart: beginTaart, vlucht: beginVlucht, verf: beginVerf, feest: beginFeest})[s](); }
+const w = () => WERELD[vrij === null ? min(6, st.lv) : vrij], naarSpel = f => naar(w().race ? 'race' : w().letters ? 'letters' : w().zoek ? 'zoek' : w().versier ? 'vlinder' : w().voer ? 'voeren' : w().taart ? 'taart' : 'vlucht', f);
+const opdracht = () => w().taart ? taartZin() : w().voer ? 'De visjes hebben honger! Geef elk visje het juiste koekje.' : w().versier ? 'Maak je eigen vlinder! Kies een kleur en teken met je vinger.' : w().zoek ? (scene === 'zoek' ? 'Waar zit het vosje?' : 'Kiekeboe! Waar zijn de vosjes?') : w().letters ? (scene === 'letters' ? `Teken de ${NAAM_L[le.i]}!` : `Schrijf je naam in de sterren! Teken de ${NAAM_L[0]}!`) : !w().race ? `Zoek de ${KLEUR[w().kleur].adj} ${w().ding}!` : scene === 'race' ? `Zoek de ${TEL[race.n - 1]}!` : `Regenboograce! Zoek de ${TEL[0]}!`;
 const kleurKlaar = () => vrij === null ? naar('verf') : naar('kaart');
 
 function beginVlucht() {
@@ -438,7 +463,7 @@ function stapSpel(dt) {
   const nu = []; wacht = wacht.filter(q => (q[0] -= dt) > 0 || !nu.push(q[1])); nu.forEach(f => f());
   if (overgang) { overgang.t += dt / .5; if (!overgang.om && overgang.t >= 1) { overgang.om = true; start(overgang.s); if (overgang.f) overgang.f(); } if (overgang.t >= 2) overgang = null; }
   for (const p of deeltjes) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 1.6 * dt; p.vy += 130 * dt; p.r += dt * 4; } deeltjes = deeltjes.filter(p => p.t < p.d);
-  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt); if (scene === 'zoek') zoekStap(dt); if (scene === 'vlinder') vlinderStap(dt); if (scene === 'voeren') voerStap(dt);
+  if (scene === 'vlucht') vlucht(dt); if (scene === 'race') raceStap(dt); if (scene === 'letters') letterStap(dt); if (scene === 'kaart') kaartStap(dt); if (scene === 'zoek') zoekStap(dt); if (scene === 'vlinder') vlinderStap(dt); if (scene === 'voeren') voerStap(dt); if (scene === 'taart') taartStap(dt);
   if (scene === 'verf' && deel < 1 && !klaarVerf && !overgang && sT > .5) {
     const o = deel; deel = min(1, deel + dt * (vinger ? .42 : .1)); const n = floor(deel * 8); if (n > noot) { noot = n; bel(n + 2, 0, .15); }
     const b = boog(), a = PI + PI * deel, r = b.R - st.lv * b.b; if (Math.random() < .6) burst(b.cx + cos(a) * r, b.cy + sin(a) * r, [KLEUR[BANDEN[st.lv]].hex, '#fff'], 2, .5);
@@ -670,6 +695,51 @@ function groteVis(g, v, zijde) { // kijkt naar rechts; de vorm op de buik blijft
   g.restore(); g.save(); g.translate(-10 * zijde, 6); E(g, 0, 0, 40, 40, '#fff'); vormPad(g, v.vorm, 21); g.fillStyle = g.strokeStyle = '#5b3a8c'; g.lineWidth = 6; g.lineJoin = 'round'; g.stroke(); g.fill(); g.restore();
 }
 
+/* ---------- prinsessentaart (roze): smaak kiezen, versieren, kaarsjes tellen en uitblazen ---------- */
+const TOPPING = [['toef', 'Slagroom!'], ['berry', 'Aardbeien!'], ['hartje', 'Hartjes!'], ['star', 'Sterren!'], ['bloemetje', 'Bloemetjes!'], ['snoepje', 'Snoepjes!']];
+const TOP_KL = ['#ff7fbd', '#ffd21f', '#2f7ff0', '#9350dd', '#ff8a1f', '#3dbb58'], TOP_MAX = 70;
+const ta = {fase: 'smaak', t: 0, sm: 0, top: [], kies: 0, sleep: null, vorig: null, kaars: 0, uit: [], n: 0};
+let mijnTaart = null; // de laatst gemaakte taart, komt op het feest te staan
+try { const o = JSON.parse(localStorage.getItem(SLEUTEL + '-taart')); if (o && SMAAK[o.sm] && Array.isArray(o.top)) mijnTaart = {sm: o.sm, top: o.top.slice(0, TOP_MAX).filter(q => TOPPING[q.s] && isFinite(q.x) && isFinite(q.y) && TOP_KL.includes(q.c))}; } catch (e) {}
+const tafelY = () => port ? H * .56 : H * .8;
+const taartPlek = () => { const s = port ? min(1.35, (H * .56 - 190) / 290) : min(1.35, (H * .8 - 130) / 290); return {x: W * .5, y: tafelY() + 8, s}; };
+const smaakPlek = i => port ? {x: W * (i % 2 ? .74 : .26), y: H * (i < 2 ? .4 : .68), s: min(.64, H * .2 / 240)} : {x: W * (.5 + (i - 1.5) * .225), y: H * .78, s: min(.58, W * .2 / 340)};
+const topPlek = i => port ? {x: W * (.5 + (i % 3 - 1) * .27), y: H * (i < 3 ? .66 : .752), r: min(46, H * .042)} : {x: W - 64 - veilig.r - (i % 2 ? 0 : 92), y: H * .26 + floor(i / 2) * min(100, H * .155) + veilig.t * .4, r: min(41, H * .066)};
+const kaarsX = i => (i - (LEEFTIJD - 1) / 2) * min(54, 200 / LEEFTIJD);
+const kaarsRust = i => port ? {x: W * .5 + (i - (LEEFTIJD - 1) / 2) * min(110, W * .85 / LEEFTIJD), y: H * .77} : {x: W - 60 - veilig.r - (i % 2 ? 0 : 88), y: H * .42 + floor(i / 2) * min(140, H * .22)};
+const taartZin = () => scene !== 'taart' || ta.fase === 'smaak' ? 'We bakken een prinsessentaart! Welke taart kies jij?' : ta.fase === 'versier' ? 'Versier je taart! Kies iets lekkers en tik op de taart.' : ta.fase === 'kaars' ? 'Tik op de kaarsjes en zet ze op de taart!' : 'Blaas de kaarsjes uit! Tik op de vlammetjes!';
+function beginTaart() { Object.assign(ta, {fase: 'smaak', t: 0, sm: 0, top: [], kies: 0, sleep: null, vorig: null, kaars: 0, uit: Array(LEEFTIJD).fill(0), op: [], n: 0}); }
+function taartFase(f) { ta.fase = f; ta.t = 0; ta.sleep = ta.vorig = null; idle = 0; hint = 0; zeg(taartZin()); }
+const opTaart = (p, ruim = 0) => { const k = taartPlek(), x = (p.x - k.x) / k.s, y = (p.y - k.y) / k.s, b = y < -105 ? 112 : 160; return y > -222 - ruim && y < 12 + ruim && abs(x) < b + 8 + ruim ? {x: clamp(x, -b + 12, b - 12), y: clamp(y, -207, -14)} : null; };
+function legTop(q) { if (ta.top.length >= TOP_MAX) { boing(); return; } const n = ta.n++; ta.top.push({s: ta.kies, x: Math.round(q.x), y: Math.round(q.y), c: TOP_KL[n % TOP_KL.length], r: Math.round(rnd(-20, 20)) / 100, t: T}); bel(floor(rnd(2, 10)), 0, .12); const k = taartPlek(); burst(k.x + q.x * k.s, k.y + q.y * k.s, ['#fff', '#ffd3e6', '#ffe783'], 5, .5); }
+function taartPak(p) {
+  if (overgang || klaarT) return; const f = ta.fase;
+  if (f === 'versier') {
+    const i = TOPPING.findIndex((_, i) => { const q = topPlek(i); return hypot(q.x - p.x, q.y - p.y) < q.r + 9; });
+    if (i >= 0) { ta.kies = i; ta.sleep = {x: p.x, y: p.y, x0: p.x, y0: p.y}; bel(5, 0, .12); zeg(TOPPING[i][1]); return; } // meteen naar de taart slepen kan ook
+    const q = opTaart(p, 30); if (q) { legTop(q); ta.vorig = p; } else burst(p.x, p.y, ['#ffd3e6', '#fff'], 5, .5);
+  } else if (f === 'kaars') {
+    let b = -1, d = 85; for (let i = 0; i < LEEFTIJD; i++) if (!ta.op[i]) { const q = kaarsRust(i), e = hypot(q.x - p.x, q.y - p.y); if (e < d) { d = e; b = i; } } if (b < 0 && opTaart(p, 60)) b = [...Array(LEEFTIJD).keys()].find(i => !ta.op[i]) ?? -1; // op de taart tikken werkt ook
+    if (b < 0) return; ta.op[b] = {n: ta.kaars++, t: 0}; const n = ta.kaars; bel(n * 2, 0, .2);
+    if (n < LEEFTIJD) zeg(TEL[n - 1] + '!'); else { ta.t = 0; ta.fase = 'wacht'; zeg(`${TEL[n - 1]}! ${TEL[n - 1]} kaarsjes, want jij bent ${TEL[n - 1]} jaar!`); straks(3.4, () => { taartFase('blaas'); bel(8, 0, .2); }); }
+  } else if (f === 'blaas') {
+    const k = taartPlek(); let b = -1, d = 130; for (let i = 0; i < LEEFTIJD; i++) if (!ta.uit[i]) { const e = hypot(k.x + kaarsX(i) * k.s - p.x, k.y - 280 * k.s - p.y); if (e < d) { d = e; b = i; } } if (b < 0) return;
+    ta.uit[b] = .01; toon(420, 0, .35, .12, 'triangle', uit, 90); burst(k.x + kaarsX(b) * k.s, k.y - 290 * k.s, ['#d9d3e6', '#fff'], 10, .5);
+    const n = ta.uit.filter(Boolean).length; if (n < LEEFTIJD) zeg('Fffoe!'); else { klaarT = .01; ta.fase = 'klaar'; ta.t = 0; mijnTaart = {sm: ta.sm, top: ta.top.map(({s, x, y, c, r}) => ({s, x, y, c, r}))}; try { localStorage.setItem(SLEUTEL + '-taart', JSON.stringify(mijnTaart)); } catch (e) {}
+      straks(.3, () => { fanfare(); burst(W / 2, H * .3, BANDEN.map(b => KLEUR[b].hex), 60, 1.6); }); zeg(`Hoera! Wat een prachtige taart, prinses ${NAAM}!`); straks(4.4, kleurKlaar); }
+  }
+}
+function taartSleep(p) {
+  if (ta.fase !== 'versier') return; if (ta.sleep) { ta.sleep.x = p.x; ta.sleep.y = p.y; return; }
+  if (ta.vorig && hypot(p.x - ta.vorig.x, p.y - ta.vorig.y) > 58) { const q = opTaart(p); if (q) legTop(q); ta.vorig = p; }
+}
+function taartLos(goed) { const q = ta.sleep; ta.sleep = ta.vorig = null; if (goed && q && ta.fase === 'versier' && hypot(q.x - q.x0, q.y - q.y0) > 30) { const o = opTaart(q, 30); if (o) legTop(o); } }
+function taartStap(dt) {
+  ta.t += dt; hint = max(0, hint - dt); ta.op.forEach(o => { if (o) o.t += dt; }); ta.uit = ta.uit.map(v => v ? v + dt : 0); if (vinger) idle = 0;
+  if (idle > 8 && !klaarT && ta.fase !== 'wacht') { idle = 0; hint = 4; zeg(ta.fase === 'versier' && ta.top.length > 4 ? 'Is je taart klaar? Tik op het groene knopje!' : taartZin()); }
+}
+function taartAf(g, o) { taartVorm(g, o.sm); for (const q of o.top) { const z = q.t ? min(1, (T - q.t) * 6) : 1; toonDing(g, TOPPING[q.s][0], q.s < 2 ? KLEUR.rood.hex : q.c, q.x, q.y, .52 * (z < 1 ? .5 + z * .7 : 1), q.r); } }
+
 /* ---------- de route: haltes 0-6 zijn de spelletjes, 7 is het kasteel ---------- */
 const ROUTE_L = [[.1, .84], [.27, .72], [.44, .86], [.62, .74], [.81, .85], [.9, .57], [.7, .47], [.47, .45]], ROUTE_P = [[.2, .92], [.58, .885], [.82, .775], [.46, .715], [.17, .615], [.5, .53], [.82, .44], [.44, .345]];
 function halte(u) { // vloeiende lijn door alle haltes
@@ -863,6 +933,28 @@ const SCENE = {
       d.forEach((v, i) => E(X, (veel ? 42 : 38) + v[0] * 22, v[1] * 22, 9, 9, i < 5 ? KLEUR.groen.hex : KLEUR.oranje.hex)); X.restore(); }
     knoppen.push({id: 'herhaal', x: W / 2, y: 110 + veilig.t, r: 62, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
   },
+  taart() {
+    decor('taart'); const f = ta.fase, k = taartPlek(), blij = klaarT || f === 'wacht', us = port ? .62 : min(.66, H / 900), ux = port ? W * .22 : W * .135, uy = (port ? H * .955 : H * .94) - 88 * us; // Malou en de unicorn kijken mee
+    if (port || f !== 'smaak') zet(g => unicorn(g, T, {draf: blij ? .5 : .1}), ux, uy - (blij ? abs(sin(T * 7)) * 20 : 0), us);
+    if (f === 'smaak') { SMAAK.forEach((q, i) => { const p = smaakPlek(i), z = ease(clamp(sT * 2.5 - i * .3, 0, 1)) * (1 + sin(T * 2.4 + i * 1.5) * .025); if (port) E(X, p.x, p.y + 4, 142, 26, 'rgba(150,90,170,.16)'); zet(g => taartVorm(g, i), p.x, p.y, p.s * z);
+        knoppen.push({id: 'smaak' + i, x: p.x, y: p.y - 95 * p.s, r: 125 * p.s + 14, doe() { ta.sm = i; zeg(q[3]); burst(p.x, p.y - 90 * p.s, [q[1], '#fff', '#ffe783'], 24); fanfare(); ta.fase = 'kiest'; ta.t = 0; straks(1.3, () => taartFase('versier')); }}); });
+      if (sT > 2.5 && (hint > 0 || sT < 8)) { const p = smaakPlek(floor(T / 1.4) % 4); hand(p.x + 6, p.y - 50 * p.s + abs(sin(T * 4.5)) * 12); } hoekknoppen(true); return; }
+    const van = smaakPlek(ta.sm), e = f === 'kiest' ? ease(clamp(ta.t / 1, 0, 1)) : 1, tx = lerp(van.x, k.x, e), ty = lerp(van.y, k.y, e), ts = lerp(van.s, k.s, e) * (klaarT ? 1 + sin(T * 7) * .015 : 1);
+    if (f === 'blaas') { X.fillStyle = 'rgba(50,20,90,.42)'; X.fillRect(-5, -5, W + 10, H + 10); const n = ta.uit.filter(v => !v).length; const R = (170 + n * 55) * k.s, gl = X.createRadialGradient(k.x, k.y - 250 * k.s, 10, k.x, k.y - 250 * k.s, R); gl.addColorStop(0, 'rgba(255,224,140,.6)'); gl.addColorStop(1, 'rgba(255,224,140,0)'); X.fillStyle = gl; X.fillRect(-5, -5, W + 10, H + 10); } // licht uit, kaarsjes aan
+    zet(g => taartAf(g, ta), tx, ty, ts);
+    ta.op.forEach((o, i) => { if (!o) return; const a = kaarsRust(i), q = ease(clamp(o.t / .55, 0, 1)), x = lerp(a.x, k.x + kaarsX(o.n) * k.s, q), y = lerp(a.y + 26 * k.s, k.y - 208 * k.s, q) - sin(q * PI) * 60, aan = f === 'blaas' || klaarT ? (ta.uit[o.n] ? 0 : min(1, ta.t * 3) * (1 + sin(T * 13 + i * 2) * .1)) : 0; zet(g => kaars(g, 0, 0, BANDEN[(o.n * 2) % 7], aan), x, y, k.s);
+      if ((f === 'kaars' || f === 'wacht') && q === 1) { const z = clamp((o.t - .55) * 5, .01, 1); E(X, x, y - 92 * k.s, 22 * z, 22 * z, '#fff'); cijfer(o.n + 1, x, y - 92 * k.s, 34 * z, '#a3246c'); }
+      if (ta.uit[o.n] && ta.uit[o.n] < 1.6) { const v = ta.uit[o.n]; X.globalAlpha = max(0, .6 - v * .4); for (let j = 0; j < 3; j++) E(X, x + sin(v * 5 + j) * 9, y - (66 + v * 46 + j * 13) * k.s, 7 + j * 3, 7 + j * 3, '#e9e3f3'); X.globalAlpha = 1; } });
+    if (f === 'versier') {
+      TOPPING.forEach((q, i) => { const p = topPlek(i), aan = ta.kies === i, z = p.r * (aan ? 1.12 : 1); E(X, p.x, p.y + 4, z, z, 'rgba(120,60,130,.25)'); E(X, p.x, p.y, z, z, aan ? '#fff3b0' : '#fff'); if (aan) { X.beginPath(); X.arc(p.x, p.y, z + 2, 0, TAU); X.strokeStyle = '#c23a86'; X.lineWidth = 5; X.stroke(); } toonDing(X, q[0], i < 2 ? KLEUR.rood.hex : TOP_KL[i - 2], p.x, p.y, z / 50); });
+      if (ta.sleep && hypot(ta.sleep.x - ta.sleep.x0, ta.sleep.y - ta.sleep.y0) > 12) toonDing(X, TOPPING[ta.kies][0], ta.kies < 2 ? KLEUR.rood.hex : TOP_KL[ta.n % 6], ta.sleep.x, ta.sleep.y, .52 * k.s);
+      const bx = port ? W * .62 : topPlek(0).x, by = port ? H * .895 : H * .79; if (ta.top.length) knop('terug', bx, by, port ? 38 : 34, g => { S(g, 'M-20 -6H10C28 -6 28 22 8 22H-6', '#fff', 9); P(g, 'M-32 -6L-12 -24V12Z', '#fff'); }, () => { ta.top.pop(); toon(600, 0, .2, .1, 'sine', uit, 300); }, {kleur: '#b7a6dd'});
+      if (ta.top.length > 2) knop('klaar', port ? W * .83 : topPlek(1).x - 4, by, port ? 54 : 46, g => S(g, 'M-22 1L-7 17L23 -16', '#fff', 11), () => taartFase('kaars'), {puls: true, kleur: '#4cc274'});
+      if (!vinger && (hint > 0 || !ta.top.length) && ta.t > 1.2) { const a = topPlek(ta.kies), q = ease(clamp(((T * .45) % 1) * 1.5, 0, 1)); hand(lerp(a.x, k.x + 40, q) + 6, lerp(a.y, k.y - 60 * k.s, q) + 8); } }
+    if (f === 'kaars') { for (let i = 0; i < LEEFTIJD; i++) if (!ta.op[i]) { const p = kaarsRust(i), q = 50; E(X, p.x, p.y + 4, q, q, 'rgba(120,60,130,.22)'); E(X, p.x, p.y, q, q, '#fff'); zet(g => kaars(g, 0, 0, BANDEN[(i * 2) % 7], 0), p.x, p.y + 28, 1.1, sin(T * 3 + i) * .06); } const i = [...Array(LEEFTIJD).keys()].find(i => !ta.op[i]); if (i !== undefined && ta.t > 1.2 && (hint > 0 || !ta.kaars)) { const p = kaarsRust(i); hand(p.x + 8, p.y + 14 + abs(sin(T * 4)) * 12); } }
+    if (f === 'blaas' && ta.t > 1.5 && (hint > 0 || !ta.uit.some(Boolean))) { const i = ta.uit.findIndex(v => !v); if (i >= 0) hand(k.x + kaarsX(i) * k.s + 6, k.y - 268 * k.s + abs(sin(T * 4)) * 12); }
+    if (f !== 'kiest') knoppen.unshift({id: 'herhaal', x: ux, y: uy, r: 70 * us + 20, doe() { hint = 3; zeg(opdracht()); }}); hoekknoppen(true);
+  },
   voeren() {
     decor('blauw'); for (let i = 0; i < 14; i++) { const y = H - (T * (34 + i % 4 * 12) + i * 137) % (H + 60), x = (i * 211 + sin(T + i) * 16) % W, q = 5 + i % 4 * 3; E(X, x, y, q, q, 'rgba(255,255,255,.32)'); E(X, x - q * .3, y - q * .3, q * .3, q * .3, 'rgba(255,255,255,.8)'); }
     { const q = port ? 105 : 98, x = port ? W * .24 : W * .125, y = (port ? H * .885 : H * .6) + sin(T * 1.1) * 9, blij = vo.vis.some(v => v.blij < 1.3) || klaarT; // Malou en de unicorn in een luchtbel
@@ -939,13 +1031,13 @@ const SCENE = {
     knop('vlieg', bx + bw / 2, ky, p ? 60 : 52, pijl, () => naar('kaart'), {puls: true, kleur: '#4cc274'}); hoekknoppen(true);
   },
   vlucht() {
-    const o = w(), hex = KLEUR[o.kleur].hex; decor(o.kleur); if (o.kleur !== 'blauw' && o.kleur !== 'geel') drijfwolken();
+    const o = w(), hex = KLEUR[o.kleur].hex; decor(o.decor || o.kleur); if (o.kleur !== 'blauw' && o.kleur !== 'geel') drijfwolken();
     if (o.kleur === 'blauw') for (let i = 0; i < 14; i++) { const y = H - ((T * (30 + i * 4) + i * 97) % (H + 40)); X.beginPath(); X.arc((i * 137) % W + sin(T + i) * 10, y, 4 + i % 5 * 2, 0, TAU); X.strokeStyle = 'rgba(255,255,255,.7)'; X.lineWidth = 2; X.stroke(); }
     // regenboogspoor met de kleuren die al terug zijn
     const n = min(7, st.lv + 1); X.lineJoin = 'round'; X.lineCap = 'round'; if (spoor.length > 3) for (let i = 0; i < n; i++) { X.beginPath(); spoor.forEach((p, k) => { if (k % 2 === 0) X.lineTo(p.x, p.y + (i - n / 2) * 7 + sin(k * .35 - T * 6) * k * .3); }); X.strokeStyle = KLEUR[BANDEN[i]].hex; X.lineWidth = 7.6; X.globalAlpha = .85; X.stroke(); } X.globalAlpha = 1;
     for (const it of items) {
       if (it.goed && (hint > 0 || it.vast) && !it.weg) { const q = (T * 1.2) % 1; X.beginPath(); X.arc(it.x, it.y, 48 + q * 22, 0, TAU); X.strokeStyle = `rgba(255,255,255,${1 - q})`; X.lineWidth = 7; X.stroke(); }
-      const sq = o.soort === 'fly' ? .72 + abs(sin(it.t * 7 + it.f)) * .28 : 1, dir = (o.soort === 'fish' || o.soort === 'swan') && it.d < 0 ? -1 : 1;
+      const sq = o.soort === 'fly' ? .72 + abs(sin(it.t * 7 + it.f)) * .28 : 1, dir = (o.soort === 'fish' || o.soort === 'flamingo') && it.d < 0 ? -1 : 1;
       toonDing(X, o.soort, KLEUR[it.k].hex, it.x, it.y, it.s * (it.goed && hint > 0 ? 1 + sin(T * 8) * .07 : 1), it.r, sq * dir);
       if (o.soort === 'fox' && !it.weg) { E(X, it.x, it.y, 53, 53, 'rgba(255,255,255,.2)'); X.strokeStyle = 'rgba(255,255,255,.9)'; X.lineWidth = 3; X.stroke(); E(X, it.x - 24, it.y - 30, 11, 6, 'rgba(255,255,255,.85)', -.7); }
     }
@@ -964,16 +1056,17 @@ const SCENE = {
   feest() {
     decor('thuis'); const b = boog(); regenboogAchter(b, 7); drijfwolken(); const s = port ? .92 : min(1, H / 640), y = H * .93, j = abs(sin(T * 4.2)), k = abs(cos(T * 4.2));
     zet(g => unicorn(g, T, {rijdt: false, draf: .5}), port ? W * .27 : W * .22, y - 72 * s - j * 46, s, sin(T * 4.2) * .12); zet(g => prinses(g, T, 1), port ? W * .76 : W * .78, y - k * 40, s * 1.3, sin(T * 4.2) * .07);
+    if (mijnTaart) zet(g => { taartAf(g, mijnTaart); for (let i = 0; i < LEEFTIJD; i++) kaars(g, kaarsX(i), -208, BANDEN[(i * 2) % 7], 1 + sin(T * 13 + i * 2) * .1); }, W / 2, H * (port ? .965 : .955), port ? .56 : min(.62, H / 1000)); // haar eigen taart
     if (mijnVlinder) zet(g => vlinder(g, mijnVlinder, .6 + sin(T * 12) * .4), W * ((port ? .5 : .4) + sin(T * .7) * (port ? .34 : .26)), H * (.33 + sin(T * 1.3) * .08), port ? .3 : .27, sin(T) * .15);
     const px = port ? 78 : min(84, H * .13); titel('Hoera!', W / 2, veilig.t + H * .14, px * (1 + sin(T * 5) * .03));
-    if (sT > 6) { knop('weer', W / 2 - 72, H * .62, 56, opnieuw, () => { zeg('Nog een keer!'); st.lv = 0; bewaar(); naar('kaart'); }); knop('route', W / 2 + 72, H * .62, 56, bolletjes, () => naar('kaart'), {puls: true, kleur: '#4cc274'}); } hoekknoppen(false);
+    if (sT > 6) { knop('weer', W / 2 - 72, H * (port ? .3 : .42), 56, opnieuw, () => { zeg('Nog een keer!'); st.lv = 0; bewaar(); naar('kaart'); }); knop('route', W / 2 + 72, H * (port ? .3 : .42), 56, bolletjes, () => naar('kaart'), {puls: true, kleur: '#4cc274'}); } hoekknoppen(false);
   }
 };
 function regenboogAchter(b, vol, d) { regenboog(X, b.cx, b.cy, b.R, b.b, vol, d); wolk(X, b.cx - b.R + b.b * 3, b.cy, b.b / 17); wolk(X, b.cx + b.R - b.b * 3, b.cy, b.b / 17); }
 function hand(x, y) { X.save(); X.translate(x, y); X.rotate(-.3); for (const [k, q] of [['#c23a86', 5], ['#fff', 0]]) { X.fillStyle = k; for (const v of [[-9, 0, 18, 52, 9], [-13, 30, 44, 38, 16], [-26, 34, 24, 16, 8]]) { X.beginPath(); X.roundRect(v[0] - q, v[1] - q, v[2] + q * 2, v[3] + q * 2, v[4] + q); X.fill(); } } S(X, 'M10 32V44M20 34V44', '#f0b4d4', 2.6); X.restore(); }
 
 function teken() {
-  X.setTransform(sc * dpr, 0, 0, sc * dpr, 0, 0); knoppen = []; SCENE[scene]();
+  X.setTransform(sc * dpr, 0, 0, sc * dpr, 0, 0); X.globalAlpha = 1; knoppen = []; SCENE[scene]();
   for (const p of deeltjes) { X.save(); X.translate(p.x, p.y); X.rotate(p.r); X.globalAlpha = clamp((1 - p.t / p.d) * 1.6, 0, 1); starPath(X, p.s, p.s * .45); X.fillStyle = p.c; X.fill(); X.restore(); }
   if (paneel) tekenPaneel();
   if (overgang) { const t = overgang.t, D = hypot(W, H) / 2 + 60, q = t < 1 ? 1 - ease(t) : ease(min(1, t - 1)); // regenboogringen die dicht- en opengaan
@@ -998,19 +1091,19 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); wek(); if (overgan
   else if (scene === 'zoek') zoekTik(p);
   else if (scene === 'vlinder') vlVerf(p, true);
   else if (scene === 'voeren') voerPak(p);
+  else if (scene === 'taart') taartPak(p);
   else if (scene === 'letters') { le.p = p; letterRaak(p); burst(p.x, p.y, ['#fff', '#ffe783'], 4, .4); }
   else if (scene === 'feest') vuurwerk(p.x, p.y, .14); else burst(p.x, p.y, ['#fff', '#ffe783', '#ff8fc4'], 6, .6); });
-cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); if (scene === 'vlinder') vlVerf(p, false); if (scene === 'voeren') voerSleep(p); });
+cv.addEventListener('pointermove', e => { if (e.pointerId === schuift) { zetMuziek(punt(e).x); return; } if (e.pointerId !== actief) return; const p = punt(e); if (scene === 'vlucht' && u.doel && hypot(p.x - u.doel.x, p.y - u.doel.y) > 90) { u.doel.vast = false; u.doel = null; } vinger = p; if (scene === 'race') raceTik(p, true); if (scene === 'letters') letterSleep(p); if (scene === 'vlinder') vlVerf(p, false); if (scene === 'voeren') voerSleep(p); if (scene === 'taart') taartSleep(p); });
 // voor ouders: het kasteel op de kaart 3 tellen indrukken opent alle spelletjes
-const los = e => { wek(); if (e.pointerId === schuift) { schuift = null; bewaar(); return; } if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { if (k.id === 'kasteel' && performance.now() - druk.t > 2500) { st.open = 6; bewaar(); fanfare(); zeg('Alle spelletjes zijn open!'); } else { bel(6, 0, .14); k.doe(); } } druk = null; } if (e.pointerId === actief) { if (scene === 'voeren') voerLos(); actief = null; vinger = null; } };
+const los = e => { wek(); if (e.pointerId === schuift) { schuift = null; bewaar(); return; } if (druk && druk.p === e.pointerId) { const k = opKnop(punt(e)); if (e.type === 'pointerup' && k && k.id === druk.id && !overgang) { if (k.id === 'kasteel' && performance.now() - druk.t > 2500) { st.open = 6; bewaar(); fanfare(); zeg('Alle spelletjes zijn open!'); } else { bel(6, 0, .14); k.doe(); } } druk = null; } if (e.pointerId === actief) { if (scene === 'voeren') voerLos(); if (scene === 'taart') taartLos(e.type === 'pointerup'); actief = null; vinger = null; } };
 cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); addEventListener('touchend', wek, {passive: true});
 for (const n of ['contextmenu', 'gesturestart', 'touchmove']) document.addEventListener(n, e => e.preventDefault(), {passive: false});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (synth) synth.cancel(); if (ac) ac.suspend().catch(() => {}); } else if (ac) ac.resume().catch(() => {}); });
 
 const ro = new ResizeObserver(meet); ro.observe(cv); meet();
 let vorig = performance.now();
-function lus(n) { const dt = clamp((n - vorig) / 1000, .001, .05); vorig = n; if (!paneel) stapSpel(dt); teken(); // het spel wacht zolang het geluidspaneel openstaat
-  requestAnimationFrame(lus); }
+function lus(n) { requestAnimationFrame(lus); const dt = clamp((n - vorig) / 1000, .001, .05); vorig = n; if (!paneel) stapSpel(dt); teken(); } // eerst het volgende beeld vragen, zodat een foutje het spel nooit bevriest; het spel wacht zolang het geluidspaneel openstaat
 requestAnimationFrame(lus);
 </script>
 </body>
